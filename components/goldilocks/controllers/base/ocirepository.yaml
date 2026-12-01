@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/d2-mirror/charts/goldilocks
   ref:
-    tag: "11.3.1"
-    digest: "sha256:4676f5f06963d562ec52422e81aaff1ce516c995736577fbfffef8b705337ae2"
+    tag: "11.3.2"
+    digest: "sha256:f2814db7a8cb8fa22a2f200e09f30bcb6faf81a0467be3816400349108821390"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
