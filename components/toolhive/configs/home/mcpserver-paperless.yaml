@@ -6,7 +6,7 @@ metadata:
   name: paperless
   namespace: toolhive
 spec:
-  image: ghcr.io/bendwyer/containers/paperless-mcp:0.7@sha256:5f06751b66d3ac33ad89c737bc5ce39d023c681ae1d75dd5b4eb35c840ec8cd8
+  image: ghcr.io/bendwyer/containers/paperless-mcp:0.7.1@sha256:5f06751b66d3ac33ad89c737bc5ce39d023c681ae1d75dd5b4eb35c840ec8cd8
   transport: stdio
   # Without it the server listens for HTTP instead.
   args:
