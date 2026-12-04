@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/d2-mirror/charts/tailscale-operator
   ref:
-    tag: "1.104.7"
-    digest: "sha256:34d7d5de329c7d6a1bd29b43401c9f3ef036b25dfb17705b2106f51357ad5319"
+    tag: "1.106.4"
+    digest: "sha256:367eda91ae30ae0888b93bb7053744c02674b9b91b19465bd00d8ad420b2c6ee"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
