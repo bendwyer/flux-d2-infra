@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator-crds
   ref:
-    tag: "0.66.0"
-    digest: "sha256:8bf04267ab99874689e16f9376b2d2c205d7ce49387a3e5eb1e554bb38e4171e"
+    tag: "0.76.0"
+    digest: "sha256:f6b1e893ce9e32987e682de5198d2f699c387cd6ebefc489688bdf4ea502ec5b"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
