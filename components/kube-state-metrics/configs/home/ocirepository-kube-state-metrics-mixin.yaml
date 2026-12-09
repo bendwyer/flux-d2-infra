@@ -9,5 +9,5 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/k8s-monitoring/kube-state-metrics-mixin
   ref:
-    tag: "2.20.0"
-    digest: "sha256:441fa99bcb74d5d9a3704be6c0ba7576a507d88a8ec615202a1aa0f48f7e559b"
+    tag: "2.21.0"
+    digest: "sha256:864cd8da773c76a67358721ca393f4d7227d04f6ea2f76c6daeedb2547d7c0f5"
