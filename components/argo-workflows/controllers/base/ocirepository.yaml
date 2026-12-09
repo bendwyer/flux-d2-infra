@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/d2-mirror/charts/argo-workflows
   ref:
-    tag: "2.0.20"
-    digest: "sha256:112b52de9570fa98b092342c19c2df83a823e81632ec9aa34a36b500214b4094"
+    tag: "2.0.21"
+    digest: "sha256:90d1e91bf1e9a7aa96e18375950f7728653b3a358e05b571c93ccd7f08e3f5b2"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
