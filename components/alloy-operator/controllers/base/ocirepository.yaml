@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/grafana/helm-charts/alloy-operator
   ref:
-    tag: "0.9.4"
-    digest: "sha256:a2719ab8fdcb1c943a3c6dea921e467e76ff18f977307ffa3145886bfb9aea83"
+    tag: "0.10.0"
+    digest: "sha256:bfa70deb05306d6a010826dcbb1e350e848e54a45bb11a6d25e674f45cd46ae3"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
