@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/stacklok/toolhive/toolhive-operator
   ref:
-    tag: "0.66.0"
-    digest: "sha256:4841bbaf6bfe1456d9a4a223abccbf13ee3e50b9ff17d69541fef7d86712e4ce"
+    tag: "0.79.1"
+    digest: "sha256:b3968a4036c2c4ae236eb0100ab61368e5bcc99b8b657a66a049006427dace92"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
