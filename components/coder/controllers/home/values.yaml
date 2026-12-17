@@ -59,3 +59,8 @@ spec:
       serviceAccount:
         workspaceNamespaces:
           - name: coder-workspaces
+            # The workspace template mounts Claude Code's managed settings from a ConfigMap.
+            extraRules:
+              - apiGroups: [""]
+                resources: ["configmaps"]
+                verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
