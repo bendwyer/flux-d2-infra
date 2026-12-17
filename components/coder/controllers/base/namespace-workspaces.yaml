@@ -5,3 +5,5 @@ metadata:
   name: coder-workspaces
   labels:
     name: coder-workspaces
+    # The Docker sidecar is privileged inside its Kata VM, which admission does not consider.
+    pod-security.kubernetes.io/enforce: privileged

@@ -7,5 +7,6 @@ resources:
   - cluster-coder-db.yaml
   - onepassworditem-oidc.yaml
   - onepassworditem-external-auth.yaml
+  - runtimeclass-kata.yaml
 patches:
   - path: values.yaml
