@@ -39,6 +39,9 @@ spec:
         # it is absent, where earlier versions silently treated them as verified.
         - name: CODER_OIDC_IGNORE_EMAIL_VERIFIED
           value: "true"
+        # Lifetime of the key `coder login` creates. The default is 168h.
+        - name: CODER_DEFAULT_TOKEN_LIFETIME
+          value: "720h"
         - name: CODER_EXTERNAL_AUTH_0_ID
           value: "github"
         - name: CODER_EXTERNAL_AUTH_0_TYPE
