@@ -1,0 +1,13 @@
+---
+# Read access for the built-in view role, which this component does not add itself.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: gateway-api-view
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources:
+      - "*"
+    verbs: ["get", "list", "watch"]

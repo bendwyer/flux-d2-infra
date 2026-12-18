@@ -6,3 +6,4 @@ resources:
   - helmrelease.yaml
   - namespace.yaml
   - ocirepository.yaml
+  - clusterrole-view.yaml

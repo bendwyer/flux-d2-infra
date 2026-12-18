@@ -10,3 +10,4 @@ resources:
   - gitrepository.yaml
   - kustomization-crds.yaml
   - daemonset-kube-network-policies.yaml
+  - clusterrole-view.yaml

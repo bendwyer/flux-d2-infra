@@ -1,0 +1,18 @@
+---
+# Read access for the built-in view role, which this component does not add itself.
+# Workspace is left out: its variables can hold a sensitive value inline.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: hcp-terraform-operator-view
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups: ["app.terraform.io"]
+    resources:
+      - "agentpools"
+      - "agenttokens"
+      - "modules"
+      - "projects"
+      - "runscollectors"
+    verbs: ["get", "list", "watch"]
