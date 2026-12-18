@@ -7,6 +7,11 @@ resources:
   - cluster-coder-db.yaml
   - onepassworditem-oidc.yaml
   - onepassworditem-external-auth.yaml
+  - onepassworditem-workspace-kubeconfig.yaml
+  - onepassworditem-workspace-kubeconfig-readonly.yaml
+  - onepassworditem-workspace-omni.yaml
+  - onepassworditem-workspace-omniconfig.yaml
+  - onepassworditem-workspace-talosconfig.yaml
   - runtimeclass-kata.yaml
 patches:
   - path: values.yaml
