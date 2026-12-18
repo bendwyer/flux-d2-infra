@@ -11,6 +11,9 @@ spec:
     kind: OCIRepository
     name: cloudnative-pg
   values:
+    rbac:
+      # Extends the built-in view, edit and admin roles with the CloudNativePG APIs.
+      aggregateClusterRoles: true
     resources:
       requests:
         cpu: 100m

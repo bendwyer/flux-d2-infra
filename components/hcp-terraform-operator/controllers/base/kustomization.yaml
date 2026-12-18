@@ -8,3 +8,4 @@ resources:
   - kustomization-crds.yaml
   - namespace.yaml
   - ocirepository.yaml
+  - clusterrole-view.yaml

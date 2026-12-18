@@ -19,6 +19,11 @@ spec:
   values:
     fullnameOverride: "prometheus"
 
+    global:
+      rbac:
+        # Extends the built-in view, edit and admin roles with the Prometheus operator APIs.
+        createAggregateClusterRoles: true
+
     # Drops the crds subchart, so prometheus-crds is the only writer.
     crds:
       enabled: false

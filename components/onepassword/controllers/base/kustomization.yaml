@@ -7,3 +7,4 @@ resources:
   - helmrelease.yaml
   - kustomization-crds.yaml
   - ocirepository.yaml
+  - clusterrole-view.yaml

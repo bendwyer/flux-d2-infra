@@ -1,0 +1,27 @@
+---
+# Read access for the built-in view role, which this component does not add itself.
+# BGPPeer and FRRConfiguration are left out: both can carry a BGP password inline.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: metallb-view
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups: ["metallb.io"]
+    resources:
+      - "bfdprofiles"
+      - "bgpadvertisements"
+      - "communities"
+      - "configurationstates"
+      - "ipaddresspools"
+      - "l2advertisements"
+      - "servicebgpstatuses"
+      - "servicel2statuses"
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["frrk8s.metallb.io"]
+    resources:
+      - "bgpsessionstates"
+      - "frrk8sconfigurations"
+      - "frrnodestates"
+    verbs: ["get", "list", "watch"]

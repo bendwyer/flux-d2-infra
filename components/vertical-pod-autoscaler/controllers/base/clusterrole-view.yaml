@@ -1,0 +1,15 @@
+---
+# Read access for the built-in view role, which this component does not add itself.
+# Named per resource: autoscaling.k8s.io is shared with the core autoscaling APIs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vertical-pod-autoscaler-view
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups: ["autoscaling.k8s.io"]
+    resources:
+      - "verticalpodautoscalercheckpoints"
+      - "verticalpodautoscalers"
+    verbs: ["get", "list", "watch"]

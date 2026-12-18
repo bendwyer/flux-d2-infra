@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - gitrepository.yaml
   - kustomization-crds.yaml
+  - clusterrole-view.yaml
