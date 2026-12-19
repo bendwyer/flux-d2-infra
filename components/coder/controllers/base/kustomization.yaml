@@ -13,5 +13,4 @@ resources:
   - clusterrolebinding-coder-workspace-operator.yaml
   - clusterrolebinding-coder-workspace-operator-view.yaml
   - clusterrolebinding-coder-workspace-viewers.yaml
-  - clusterrole-cluster-reader.yaml
   - clusterrolebinding-coder-workspace-viewers-cluster-reader.yaml
