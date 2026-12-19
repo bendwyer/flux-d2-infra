@@ -1,0 +1,44 @@
+---
+# yaml-language-server: $schema=https://docs.stacklok.com/api-specs/toolhive-crds/mcpservers.schema.json
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServer
+metadata:
+  name: siderolabs
+  namespace: toolhive
+spec:
+  image: ghcr.io/siderolabs/siderolabs-mcp-server:v0.2.0@sha256:d3b57d1dc466e4031229919afccf44fbf4e35c34e08f01c3cd58e4fd81adb874
+  transport: stdio
+  groupRef:
+    name: mcp
+  # Omni and Talos reads through a Reader service account, under the server's
+  # built-in read-only policy. Omni's Reader role already withholds secrets,
+  # identities and unredacted machine configs.
+  env:
+    # Enterprise-only Image Factory tools; the public factory has none of them.
+    - name: MCP_DISABLED_TOOLS
+      value: "factory_spdx,factory_scan_report,factory_vex"
+  secrets:
+    - name: siderolabs-mcp
+      key: OMNI_ENDPOINT
+      targetEnvName: OMNI_ENDPOINT
+    - name: siderolabs-mcp
+      key: OMNI_SERVICE_ACCOUNT_KEY
+      targetEnvName: OMNI_SERVICE_ACCOUNT_KEY
+  # Sizes the proxy container only; the MCP server's own container is sized
+  # through podTemplateSpec, which ToolHive merges by the container name mcp.
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 128Mi
+  podTemplateSpec:
+    spec:
+      containers:
+        - name: mcp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 128Mi

@@ -14,6 +14,7 @@ resources:
   - mcpserver-github.yaml
   - mcpserver-grafana.yaml
   - mcpserver-paperless.yaml
+  - mcpserver-siderolabs.yaml
   - mcpserver-terraform.yaml
   - mcpserverentry-cloudflare-api.yaml
   - mcpserverentry-cloudflare-docs.yaml
