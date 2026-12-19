@@ -62,18 +62,20 @@
       "versioning": "docker"
     },
     {
-      "description": "Automerge patch+minor for >=1.x",
+      "description": "Automerge patch+minor for >=1.x. No concurrency limit, so PRs awaiting review cannot hold these back.",
       "matchDatasources": ["docker", "helm", "git-refs", "github-tags", "custom.coder-stable"],
       "matchCurrentVersion": "/^v?[1-9]/",
       "matchUpdateTypes": ["minor", "patch", "digest"],
-      "automerge": true
+      "automerge": true,
+      "prConcurrentLimit": 0
     },
     {
-      "description": "Automerge patch only for 0.x",
+      "description": "Automerge patch only for 0.x. No concurrency limit, as above.",
       "matchDatasources": ["docker", "helm", "git-refs", "github-tags"],
       "matchCurrentVersion": "/^v?0\\./",
       "matchUpdateTypes": ["patch", "digest"],
-      "automerge": true
+      "automerge": true,
+      "prConcurrentLimit": 0
     },
     {
       "description": "Coder: docker view lists every tag with no channel info, superseded by custom.coder-stable.",
@@ -82,10 +84,11 @@
       "enabled": false
     },
     {
-      "description": "Coder: a minor here is a stable-channel promotion, so merge it deliberately. Patches inherit the standard automerge.",
+      "description": "Coder: a minor here is a stable-channel promotion, so merge it deliberately, and it counts toward the default concurrency limit again. Patches inherit the standard automerge.",
       "matchPackageNames": ["coder-stable"],
       "matchUpdateTypes": ["minor", "major"],
-      "automerge": false
+      "automerge": false,
+      "prConcurrentLimit": 10
     }
   ]
 }
