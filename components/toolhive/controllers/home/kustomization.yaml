@@ -11,4 +11,5 @@ resources:
   - onepassworditem-grafana-mcp.yaml
   - onepassworditem-ovh-mcp.yaml
   - onepassworditem-paperless-mcp.yaml
+  - onepassworditem-siderolabs-mcp.yaml
   - onepassworditem-terraform-mcp.yaml
