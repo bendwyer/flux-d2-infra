@@ -9,5 +9,5 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/k8s-monitoring/alloy-mixin
   ref:
-    tag: "1.22.1"
-    digest: "sha256:d1dd5d5ee88f04dcbd4e6082c9d6a589a9f075dd3ac82225be12e331070de6eb"
+    tag: "1.23.0"
+    digest: "sha256:608ef0244b39e93477511b30c511cd4ba75d1ac22286e6940ff4d6ee9f889253"

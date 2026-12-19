@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/d2-mirror/charts/connect
   ref:
-    tag: "2.4.3"
-    digest: "sha256:f9b066d8754271f3a8e33fb2b62a99d2710814e3d8408b4c20eca8c863b6ec1f"
+    tag: "2.4.4"
+    digest: "sha256:4458c4a7db06b11a23cbbf7f7a0d9489ae0908bac752d43389cf8b7d5337ff64"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy

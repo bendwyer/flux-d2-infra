@@ -6,7 +6,7 @@ metadata:
   name: grafana
   namespace: toolhive
 spec:
-  image: ghcr.io/bendwyer/containers/grafana-mcp:2.5@sha256:82b42ef46de83d857d7ff050dc90fb0f23ccebcd773ea352856355e8e69e3cb0
+  image: ghcr.io/bendwyer/containers/grafana-mcp:2.7@sha256:3ee04981dd6ddc0d2c0fe8e0edd414c99a7523a10060b1097457ea80894750e3
   transport: stdio
   # The image's default command is --help.
   args:
