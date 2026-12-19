@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/d2-mirror/charts/longhorn
   ref:
-    tag: "1.13.0"
-    digest: "sha256:269a946241564d54dbc5dfc92ed70e3ecd7753cea908ec6e887f7b6cf8c25670"
+    tag: "1.13.1"
+    digest: "sha256:acd8e6cb0e657ec3fd94b2e627d884fa2495fb6c5c0a2391bbe9eee2473da600"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
