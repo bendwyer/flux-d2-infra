@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/d2-mirror/charts/cloudnative-pg
   ref:
-    tag: "0.29.2"
-    digest: "sha256:27b9fe000e8d77df941ef45c88ef53b8ec6bbdeaf7511bae664104ddb2a5df92"
+    tag: "0.30.0"
+    digest: "sha256:d095d119489e29ea6c8dc9a70a1050c17c7cfd7b19c1214ba0cff83ed978fd2c"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
