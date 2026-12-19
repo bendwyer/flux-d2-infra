@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/siderolabs/charts/talos-cloud-controller-manager
   ref:
-    tag: "0.5.8"
-    digest: "sha256:534e3d5f3a20f5bf2057d0356152c6b69dbb148570dd6fc4c265d10170c48234"
+    tag: "0.5.9"
+    digest: "sha256:6df7d990948aec426836c617608a107a5b69e93dd094072b808fc0bef0d7cb0c"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
