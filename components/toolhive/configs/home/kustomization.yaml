@@ -8,11 +8,16 @@ resources:
   - mcpauthzconfig-mcp.yaml
   - mcpauthzconfig-workspaces-dev.yaml
   - mcpgroup-mcp.yaml
+  - serviceaccount-kubernetes-mcp.yaml
+  - clusterrolebinding-kubernetes-mcp-view.yaml
+  - clusterrolebinding-kubernetes-mcp-cluster-reader.yaml
+  - configmap-kubernetes-mcp.yaml
   - mcpexternalauthconfig-cloudflare-api.yaml
   - mcpexternalauthconfig-context7.yaml
   - mcpexternalauthconfig-ovh.yaml
   - mcpserver-github.yaml
   - mcpserver-grafana.yaml
+  - mcpserver-kubernetes.yaml
   - mcpserver-paperless.yaml
   - mcpserver-siderolabs.yaml
   - mcpserver-terraform.yaml
