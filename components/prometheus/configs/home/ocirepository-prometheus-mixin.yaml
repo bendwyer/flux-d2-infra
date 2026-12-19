@@ -9,5 +9,5 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/k8s-monitoring/prometheus-mixin
   ref:
-    tag: "3.16.0"
-    digest: "sha256:55f4b330f8c761e1ef468250cb9e10cf0b756e7b8cbc495a33d5c16186c73297"
+    tag: "3.17.0"
+    digest: "sha256:b11412695c355fefce68927ba4fdda0ac6b2b2004bff9ccb1a3ee9bf49bff581"
