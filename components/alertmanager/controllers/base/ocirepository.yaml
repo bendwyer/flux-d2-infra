@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/prometheus-community/charts/alertmanager
   ref:
-    tag: "2.5.3"
-    digest: "sha256:e9b56258403d474bb49eb570da6da00730f02db53cee8c9535bff7aeb00e5e67"
+    tag: "2.6.0"
+    digest: "sha256:c5064becc44a3199a8865e0110f816d4269ec44eca48d63920e23ba33c0a62b7"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
