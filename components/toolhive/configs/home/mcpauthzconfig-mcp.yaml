@@ -1,7 +1,6 @@
 ---
 # yaml-language-server: $schema=https://docs.stacklok.com/api-specs/toolhive-crds/mcpauthzconfigs.schema.json
-# Shared by VirtualMCPServers mcp and workspaces-operator. MCPAuthzConfig
-# workspaces-dev repeats these rules and adds one, so change both together.
+# Shared by VirtualMCPServers mcp and workspaces-operator.
 apiVersion: toolhive.stacklok.dev/v1beta1
 kind: MCPAuthzConfig
 metadata:
