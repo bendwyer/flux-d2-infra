@@ -39,6 +39,10 @@ spec:
         # it is absent, where earlier versions silently treated them as verified.
         - name: CODER_OIDC_IGNORE_EMAIL_VERIFIED
           value: "true"
+        # Relay every session through coderd. Direct paths cross the tailnet at MTU 1280,
+        # where Coder's WireGuard cannot fit, and workspace egress blocks the tailnet anyway.
+        - name: CODER_BLOCK_DIRECT
+          value: "true"
         # Lifetime of the key `coder login` creates. The default is 168h.
         - name: CODER_DEFAULT_TOKEN_LIFETIME
           value: "720h"
