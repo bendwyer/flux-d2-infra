@@ -6,7 +6,7 @@ metadata:
   name: kubernetes
   namespace: toolhive
 spec:
-  image: ghcr.io/bendwyer/containers/kubernetes-mcp:0.2.0@sha256:62a66e26e46b92c8e2a35ab8d5630f2c7bebada35bd4fc953c3affa84f7a1702
+  image: ghcr.io/bendwyer/containers/kubernetes-mcp:0.2.0@sha256:b8b5327818a8e030587108ed51e20b52178fdc81d68d197f7998101c0716dd9d
   transport: stdio
   groupRef:
     name: mcp
