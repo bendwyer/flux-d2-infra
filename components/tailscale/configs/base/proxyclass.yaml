@@ -28,6 +28,16 @@ spec:
       # The operator's sysctler init container stays privileged. It writes
       # net.ipv4.ip_forward, and /proc/sys is mounted read-only in any pod that is not
       # privileged, so the tailscale namespace keeps enforce: privileged either way.
+      # Keep a ProxyGroup's replicas on separate nodes so one node cannot take them all.
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  tailscale.com/parent-resource-type: proxygroup
+              matchLabelKeys:
+                - tailscale.com/parent-resource
+              topologyKey: kubernetes.io/hostname
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/CustomResourceDefinition/catalog/refs/heads/main/schema/tailscale.com/proxyclass_v1alpha1.json
 apiVersion: tailscale.com/v1alpha1

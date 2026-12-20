@@ -19,7 +19,7 @@ metadata:
   name: private-ingress
 spec:
   type: ingress
-  replicas: 1
+  replicas: 2
   hostnamePrefix: private-ingress
   proxyClass: unprivileged
   tags:
