@@ -6,7 +6,6 @@ resources:
   - ../base
   - mcpoidcconfig-tsidp.yaml
   - mcpauthzconfig-mcp.yaml
-  - mcpauthzconfig-workspaces-dev.yaml
   - mcpgroup-mcp.yaml
   - serviceaccount-kubernetes-mcp.yaml
   - clusterrolebinding-kubernetes-mcp-view.yaml
@@ -28,8 +27,6 @@ resources:
   - mcpserverentry-ovh.yaml
   - mcpserverentry-sidero-docs.yaml
   - virtualmcpserver-mcp.yaml
-  - virtualmcpserver-workspaces-dev.yaml
   - virtualmcpserver-workspaces-operator.yaml
-  - networkpolicy-workspaces-dev.yaml
   - networkpolicy-workspaces-operator.yaml
   - ingress-mcp.yaml
