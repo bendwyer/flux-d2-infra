@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/grafana-community/helm-charts/grafana
   ref:
-    tag: "15.5.1"
-    digest: "sha256:d344597c3d87b600d9d41fc5a4b95e198b6269af892f665c59bdeac3804ee1c5"
+    tag: "15.5.2"
+    digest: "sha256:ece6b9f1688fa06976343cd19d98b266ee3129141192e5773fada6d0cedc9596"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
