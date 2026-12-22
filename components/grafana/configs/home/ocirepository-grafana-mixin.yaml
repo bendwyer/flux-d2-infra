@@ -9,5 +9,5 @@ spec:
   interval: 1h
   url: oci://ghcr.io/bendwyer/k8s-monitoring/grafana-mixin
   ref:
-    tag: "13.4.0"
-    digest: "sha256:a98d63599bba4c4fa754eaad679dda6dfacfb215c3675d4fa4530a3fbda8c98c"
+    tag: "13.4.1"
+    digest: "sha256:d80f6c983544a05ad8196132ffd535b44f80ddd2896454de629d936af90b8b10"
