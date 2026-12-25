@@ -9,8 +9,8 @@ spec:
   interval: 1h
   url: oci://ghcr.io/grafana-community/helm-charts/loki
   ref:
-    tag: "22.6.2"
-    digest: "sha256:b32efda609e58fec1d22a596cf14f6a93d5237a102cdf8ee01f8c477810cf203"
+    tag: "22.7.0"
+    digest: "sha256:435b5e6668ef13e9c2af7736349370a55531e37fc118723cc323d639763c40b4"
   layerSelector:
     mediaType: "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
     operation: copy
