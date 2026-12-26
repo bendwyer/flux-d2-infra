@@ -6,7 +6,7 @@ metadata:
   name: paperless
   namespace: toolhive
 spec:
-  image: ghcr.io/bendwyer/containers/paperless-mcp:0.14@sha256:64d270cbb3fdfeeca5c95342fa0e588716db08732b6a2a59388a0b0ae0985629
+  image: ghcr.io/bendwyer/containers/paperless-mcp:0.14@sha256:c4a55df048689833d5fe3d664bec23a45813c621a4d4e1728567ba6de6a410a1
   # Over stdio the container log is the protocol stream, so every document a tool
   # returns would be kept in Loki.
   transport: streamable-http
