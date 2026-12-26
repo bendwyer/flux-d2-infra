@@ -7,15 +7,18 @@ metadata:
   namespace: toolhive
 spec:
   image: ghcr.io/bendwyer/containers/paperless-mcp:0.14@sha256:64d270cbb3fdfeeca5c95342fa0e588716db08732b6a2a59388a0b0ae0985629
-  transport: stdio
-  # Without it the server listens for HTTP instead.
-  args:
-    - --stdio
+  # Over stdio the container log is the protocol stream, so every document a tool
+  # returns would be kept in Loki.
+  transport: streamable-http
+  mcpPort: 5000
   groupRef:
     name: mcp
   env:
     - name: PAPERLESS_BASE_URL
       value: "http://paperless-ngx.paperless-ngx.svc.cluster.local:8000"
+    # Clients keep working when the pod restarts, since there is no session to lose.
+    - name: MCP_STATELESS
+      value: "true"
   secrets:
     - name: paperless-mcp
       key: credential
@@ -37,4 +40,5 @@ spec:
               cpu: 50m
               memory: 128Mi
             limits:
-              memory: 128Mi
+              # Rendering a page of a large scan peaks around 400Mi.
+              memory: 512Mi
