@@ -14,3 +14,5 @@ spec:
       - 'permit(principal, action == Action::"call_tool", resource);'
       # Sidero's docs server sends feedback to Sidero; nothing here should.
       - 'forbid(principal, action == Action::"call_tool", resource) when { resource.name == "sidero-docs_submit_feedback" };'
+      # Exports go to a directory shared with other servers, which does not exist here.
+      - 'forbid(principal, action == Action::"call_tool", resource) when { resource.name == "paperless_paperless_documents_export_to_outbox" };'
