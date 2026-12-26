@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/networkpolicy-networking-v1.json
+# Sign-in and tool rules exist only at the gateways, so nothing else may reach the
+# proxy of any MCPServer.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcpserver-proxies
+  namespace: toolhive
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: mcpserver
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: virtualmcpserver
