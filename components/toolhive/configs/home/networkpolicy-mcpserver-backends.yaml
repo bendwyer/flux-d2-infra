@@ -1,0 +1,22 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/networkpolicy-networking-v1.json
+# ToolHive gives every HTTP server a Service of its own, which skips both the proxy
+# and the gateway.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mcpserver-backends
+  namespace: toolhive
+spec:
+  podSelector:
+    matchExpressions:
+      # ToolHive sets this on the server pods only, not on their proxies.
+      - key: toolhive-basename
+        operator: Exists
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mcpserver

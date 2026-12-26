@@ -28,5 +28,7 @@ resources:
   - mcpserverentry-sidero-docs.yaml
   - virtualmcpserver-mcp.yaml
   - virtualmcpserver-workspaces-operator.yaml
+  - networkpolicy-mcpserver-backends.yaml
+  - networkpolicy-mcpserver-proxies.yaml
   - networkpolicy-workspaces-operator.yaml
   - ingress-mcp.yaml
