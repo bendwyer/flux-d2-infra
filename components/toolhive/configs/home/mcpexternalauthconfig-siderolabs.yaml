@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://docs.stacklok.com/api-specs/toolhive-crds/mcpexternalauthconfigs.schema.json
+# The header value is sent as stored, so MCP_AUTHORIZATION is "Bearer " followed by
+# the MCP_AUTH_TOKEN the server checks. Change the two fields together.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPExternalAuthConfig
+metadata:
+  name: siderolabs
+  namespace: toolhive
+spec:
+  type: headerInjection
+  headerInjection:
+    headerName: Authorization
+    valueSecretRef:
+      name: siderolabs-mcp
+      key: MCP_AUTHORIZATION

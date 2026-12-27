@@ -15,6 +15,7 @@ resources:
   - mcpexternalauthconfig-context7.yaml
   - mcpexternalauthconfig-github.yaml
   - mcpexternalauthconfig-ovh.yaml
+  - mcpexternalauthconfig-siderolabs.yaml
   - mcpserver-github.yaml
   - mcpserver-grafana.yaml
   - mcpserver-kubernetes.yaml
