@@ -13,6 +13,7 @@ resources:
   - configmap-kubernetes-mcp.yaml
   - mcpexternalauthconfig-cloudflare-api.yaml
   - mcpexternalauthconfig-context7.yaml
+  - mcpexternalauthconfig-github.yaml
   - mcpexternalauthconfig-ovh.yaml
   - mcpserver-github.yaml
   - mcpserver-grafana.yaml

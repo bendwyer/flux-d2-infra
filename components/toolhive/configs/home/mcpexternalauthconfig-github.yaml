@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://docs.stacklok.com/api-specs/toolhive-crds/mcpexternalauthconfigs.schema.json
+# Over HTTP the server takes its token from each request, not from its environment.
+# It accepts the bare token, so the field needs no "Bearer " prefix.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPExternalAuthConfig
+metadata:
+  name: github
+  namespace: toolhive
+spec:
+  type: headerInjection
+  headerInjection:
+    headerName: Authorization
+    valueSecretRef:
+      name: github-mcp
+      key: credential

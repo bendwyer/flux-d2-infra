@@ -7,13 +7,16 @@ metadata:
   namespace: toolhive
 spec:
   image: ghcr.io/github/github-mcp-server:v2.4.2@sha256:ee8e77d5aef64020a222d95900fc91064259dfd683b71db315c79a618d8eec97
-  transport: stdio
+  # Over stdio the container log is the protocol stream, so everything a tool returns
+  # would be kept in Loki.
+  transport: streamable-http
+  mcpPort: 8082
+  args: ["http"]
+  # The gateways send the token; the server holds none.
+  externalAuthConfigRef:
+    name: github
   groupRef:
     name: mcp
-  secrets:
-    - name: github-mcp
-      key: credential
-      targetEnvName: GITHUB_PERSONAL_ACCESS_TOKEN
   # Sizes the proxy container only; the MCP server's own container is sized
   # through podTemplateSpec, which ToolHive merges by the container name mcp.
   resources:
