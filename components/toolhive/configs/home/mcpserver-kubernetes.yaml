@@ -7,7 +7,10 @@ metadata:
   namespace: toolhive
 spec:
   image: ghcr.io/bendwyer/containers/kubernetes-mcp:0.2.0@sha256:b8b5327818a8e030587108ed51e20b52178fdc81d68d197f7998101c0716dd9d
-  transport: stdio
+  # Over stdio the container log is the protocol stream, so every pod log or resource
+  # a tool returns would be kept in Loki. The port is set in the ConfigMap.
+  transport: streamable-http
+  mcpPort: 8080
   groupRef:
     name: mcp
   # Reads the cluster as its own ServiceAccount, bound to view and
