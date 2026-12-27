@@ -8,5 +8,6 @@ resources:
   - namespace.yaml
   - namespace-workspaces.yaml
   - networkpolicy-workspaces-egress.yaml
+  - serviceaccount-coder-workspace.yaml
   - clusterrolebinding-coder-workspace-viewers.yaml
   - clusterrolebinding-coder-workspace-viewers-cluster-reader.yaml

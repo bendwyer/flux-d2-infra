@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/networkpolicy-networking-v1.json
-# Workspaces reach the internet and the few cluster services they use, and no private
-# ranges: pods leave through the node, so a private address would be reached as the node.
+# Workspaces reach the internet and the few cluster services they use, and no other
+# private ranges: pods leave through the node, so a private address would be reached as the node.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -56,6 +56,13 @@ spec:
       ports:
         - protocol: TCP
           port: 4318
+    # The API server, for read-only kubectl. Policy matches the node address, not the Service's.
+    - to:
+        - ipBlock:
+            cidr: 192.168.10.0/24
+      ports:
+        - protocol: TCP
+          port: 6443
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0

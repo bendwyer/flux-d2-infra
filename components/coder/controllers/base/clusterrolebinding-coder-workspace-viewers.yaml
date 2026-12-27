@@ -1,6 +1,6 @@
 ---
 # Read-only cluster access for workspaces. The group comes from the token Omni
-# issued for the workspace's read-only kubeconfig, not from a ServiceAccount.
+# issued for the older read-only kubeconfig, the ServiceAccount from the pod.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
@@ -9,6 +9,9 @@ subjects:
   - kind: Group
     name: coder-workspace-viewers
     apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: coder-workspace
+    namespace: coder-workspaces
 roleRef:
   kind: ClusterRole
   name: view
