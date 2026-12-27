@@ -7,10 +7,21 @@ metadata:
   namespace: toolhive
 spec:
   image: docker.io/hashicorp/terraform-mcp-server:1.4.1@sha256:11dd418bba6003dd5777e9d0979b68de59929a155b355f338f407947e00e9d80
-  transport: stdio
+  # Over stdio the container log is the protocol stream, so everything a tool returns
+  # would be kept in Loki. The server itself is switched by the env below.
+  transport: streamable-http
+  mcpPort: 8080
   groupRef:
     name: mcp
   env:
+    - name: TRANSPORT_MODE
+      value: streamable-http
+    # The default is localhost, which the ToolHive proxy cannot reach.
+    - name: TRANSPORT_HOST
+      value: "0.0.0.0"
+    # Clients keep working when the pod restarts, since there is no session to lose.
+    - name: MCP_SESSION_MODE
+      value: stateless
     - name: TFE_ADDRESS
       value: "https://app.terraform.io"
     - name: ENABLE_TF_OPERATIONS
