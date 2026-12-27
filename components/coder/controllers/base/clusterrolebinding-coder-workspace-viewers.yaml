@@ -5,9 +5,6 @@ kind: ClusterRoleBinding
 metadata:
   name: coder-workspace-viewers
 subjects:
-  - kind: Group
-    name: coder-workspace-viewers
-    apiGroup: rbac.authorization.k8s.io
   - kind: ServiceAccount
     name: coder-workspace
     namespace: coder-workspaces
