@@ -10,6 +10,10 @@ data:
     read_only = true
     # The config toolset only manages a local kubeconfig, which a pod has none of.
     toolsets = ["core"]
+    # Serves HTTP; without a port the server speaks stdio.
+    port = "8080"
+    # Clients keep working when the pod restarts, since there is no session to lose.
+    stateless = true
 
     # RBAC already forbids Secrets; this refuses them before the API call.
     [[denied_resources]]
