@@ -7,7 +7,14 @@ metadata:
   namespace: toolhive
 spec:
   image: ghcr.io/siderolabs/siderolabs-mcp-server:v0.2.0@sha256:d3b57d1dc466e4031229919afccf44fbf4e35c34e08f01c3cd58e4fd81adb874
-  transport: stdio
+  # Over stdio the container log is the protocol stream, so everything a tool returns
+  # would be kept in Loki.
+  transport: streamable-http
+  mcpPort: 8080
+  args: ["serve", "--listen", "0.0.0.0:8080"]
+  # The gateways send the token the server checks.
+  externalAuthConfigRef:
+    name: siderolabs
   groupRef:
     name: mcp
   # Omni and Talos reads through a Reader service account, under the server's
@@ -18,6 +25,10 @@ spec:
     - name: MCP_DISABLED_TOOLS
       value: "factory_spdx,factory_scan_report,factory_vex"
   secrets:
+    # The server refuses to listen beyond localhost without this.
+    - name: siderolabs-mcp
+      key: MCP_AUTH_TOKEN
+      targetEnvName: MCP_AUTH_TOKEN
     - name: siderolabs-mcp
       key: OMNI_ENDPOINT
       targetEnvName: OMNI_ENDPOINT
