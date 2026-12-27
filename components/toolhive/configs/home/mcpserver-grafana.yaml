@@ -7,11 +7,18 @@ metadata:
   namespace: toolhive
 spec:
   image: ghcr.io/bendwyer/containers/grafana-mcp:2.10@sha256:134df18f439a8679a7b4844622a13e82eedb4eb75b2672fe73b980a77d66552b
-  transport: stdio
+  # Over stdio the container log is the protocol stream, so everything a tool returns
+  # would be kept in Loki.
+  transport: streamable-http
+  mcpPort: 8000
   # The image's default command is --help.
   args:
     - --transport
-    - stdio
+    - streamable-http
+    - --address
+    - 0.0.0.0:8000
+    # The Service name the proxy calls; any other Host header gets a 403.
+    - --allowed-hosts=mcp-grafana:8000
     # v2 reports tool usage to Grafana Labs unless told not to.
     - --usage-stats=disabled
   groupRef:
