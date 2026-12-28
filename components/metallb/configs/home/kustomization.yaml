@@ -6,3 +6,4 @@ resources:
   - ../base
   - ipaddresspool-lan-ingress.yaml
   - l2advertisement-lan-ingress.yaml
+  - prometheusrule-metallb.yaml
