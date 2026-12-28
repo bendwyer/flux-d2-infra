@@ -1,0 +1,29 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: metallb
+  namespace: metallb
+  labels:
+    app.kubernetes.io/part-of: k8s-monitoring
+spec:
+  groups:
+    - name: metallb.rules
+      rules:
+        # The ingress series exists only once an address is assigned, so its
+        # absence is the signal.
+        - alert: LoadBalancerAddressPending
+          expr: |
+            kube_service_spec_type{type="LoadBalancer"}
+            unless on (namespace, service)
+            kube_service_status_load_balancer_ingress
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "LoadBalancer {{ $labels.namespace }}/{{ $labels.service }} has no address"
+            description: >-
+              Service {{ $labels.namespace }}/{{ $labels.service }} has been waiting
+              for a load balancer address for more than 15 minutes. Check that its
+              address pool exists and has a free address, or change the Service type
+              if it does not need one.
