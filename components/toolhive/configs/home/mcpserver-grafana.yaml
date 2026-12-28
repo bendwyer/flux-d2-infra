@@ -6,7 +6,7 @@ metadata:
   name: grafana
   namespace: toolhive
 spec:
-  image: ghcr.io/bendwyer/containers/grafana-mcp:2.10@sha256:8a48092809055aa0f6a0b65669f5cb750b4135f9fee6d0541511ff37663bd819
+  image: ghcr.io/bendwyer/containers/grafana-mcp:2.10@sha256:f6023910be3cddf1a5cdb8c0516f22ff97f2b4a167a9e72d1124ae547c2aa43c
   # Over stdio the container log is the protocol stream, so everything a tool returns
   # would be kept in Loki.
   transport: streamable-http
