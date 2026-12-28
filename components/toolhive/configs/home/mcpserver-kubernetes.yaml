@@ -6,7 +6,7 @@ metadata:
   name: kubernetes
   namespace: toolhive
 spec:
-  image: ghcr.io/bendwyer/containers/kubernetes-mcp:0.2.0@sha256:0133cc2ef9e4949f5d7b60eb780348670aeaf3fb46228ebfee8cccee3148d9f8
+  image: ghcr.io/bendwyer/containers/kubernetes-mcp:0.2.0@sha256:226f57ab2d3619e1082a98666d59ec80a4e54872fc0cd0dc1af3df352f7e8c8c
   # Over stdio the container log is the protocol stream, so every pod log or resource
   # a tool returns would be kept in Loki. The port is set in the ConfigMap.
   transport: streamable-http
