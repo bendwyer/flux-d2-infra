@@ -27,6 +27,9 @@ spec:
     sidecar:
       datasources:
         enabled: true
+        # Both sidecars share the pod network and default to 8080.
+        env:
+          HEALTH_PORT: "8081"
       dashboards:
         enabled: true
         searchNamespace: ALL
