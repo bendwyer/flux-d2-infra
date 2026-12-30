@@ -1,0 +1,88 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/grafana/grafana-operator/refs/tags/v5.26.0/config/crd/bases/grafana.integreatly.org_grafanas.yaml
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: grafana
+  namespace: grafana
+  # GrafanaDashboard, GrafanaDatasource and the other CRs select the instance by this.
+  labels:
+    instance: grafana
+spec:
+  # Pinned because the operator otherwise runs the Grafana version it was built with.
+  version: docker.io/grafana/grafana:13.4.1-distroless@sha256:f7c88e29d25c4fa73c4fdce494830fa7141a7ade75d1afcb03df277590eddf4c
+  # Credentials come from the grafana-admin Secret below instead.
+  disableDefaultAdminSecret: true
+  config:
+    log:
+      mode: console
+    plugins:
+      preinstall_auto_update: "false"
+  # Owned by this CR, so deleting the CR deletes the database.
+  persistentVolumeClaim:
+    spec:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 5Gi
+  deployment:
+    spec:
+      # The volume attaches to one node at a time.
+      strategy:
+        type: Recreate
+      template:
+        spec:
+          # The operator sets no fsGroup, which can leave a new volume writable by root only.
+          securityContext:
+            fsGroup: 472
+            runAsGroup: 472
+            runAsNonRoot: true
+            runAsUser: 472
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: grafana
+              env:
+                - name: GF_SECURITY_ADMIN_USER
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-admin
+                      key: username
+                - name: GF_SECURITY_ADMIN_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: grafana-admin
+                      key: password
+              # The operator adds a readiness probe only.
+              livenessProbe:
+                httpGet:
+                  path: /healthz
+                  port: 3000
+                initialDelaySeconds: 60
+                timeoutSeconds: 30
+                failureThreshold: 10
+              # Repeats the operator's defaults, except for uid and gid, which are
+              # 10001 there and would override the pod's.
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                privileged: false
+                readOnlyRootFilesystem: true
+                runAsGroup: 472
+                runAsNonRoot: true
+                runAsUser: 472
+                seccompProfile:
+                  type: RuntimeDefault
+              resources:
+                limits:
+                  memory: 768Mi
+                requests:
+                  cpu: 100m
+                  memory: 768Mi
+          volumes:
+            - name: grafana-data
+              persistentVolumeClaim:
+                claimName: grafana-pvc
