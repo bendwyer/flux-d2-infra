@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ../base
   - clusternetworkpolicy-openshell-supervisors.yaml
+  - resourcequota-sandboxes.yaml
   - runtimeclass-kata-openshell.yaml
 patches:
   - path: values.yaml
