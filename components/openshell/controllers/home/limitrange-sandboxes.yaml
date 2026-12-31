@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/limitrange-v1.json
+# Omnigent cannot set a sandbox's CPU limit, and without one Kata gives its VM a single CPU.
+# Applies to every container in the namespace that sets no CPU limit of its own.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: sandboxes
+  namespace: openshell
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: "2"
+      defaultRequest:
+        cpu: 100m
