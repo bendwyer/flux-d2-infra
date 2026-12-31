@@ -68,6 +68,22 @@ spec:
         - tcp:
             destinationPort:
               number: 8000
+    # Where Claude Code in a sandbox sends its metrics and events.
+    - name: telemetry
+      action: Pass
+      to:
+        - pods:
+            namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: alloy-singleton
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: alloy
+                app.kubernetes.io/instance: alloy-singleton
+      protocols:
+        - tcp:
+            destinationPort:
+              number: 4318
     - name: private-ranges
       action: Deny
       to:
