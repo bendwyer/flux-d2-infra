@@ -1,9 +1,7 @@
 ---
-# What the MCP server may do beyond the built-in `view` role (bound separately):
-# the cluster-scoped reads `view` omits, Secrets, and patch on Flux objects,
-# which is how its reconcile, suspend and resume tools work. Its apply, delete
-# and general patch tools stay listed but are refused; anything more is done
-# with a human-authenticated identity, not through this server.
+# What the MCP server may do beyond the built-in `view` role (bound separately): the
+# cluster-scoped reads `view` omits, Secrets, and patch on Flux objects. RBAC cannot limit
+# which fields a patch changes, so the ValidatingAdmissionPolicy beside this file does.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
@@ -32,4 +30,24 @@ rules:
       - image.toolkit.fluxcd.io
       - fluxcd.controlplane.io
     resources: ["*"]
-    verbs: ["get", "list", "watch", "patch"]
+    verbs: ["get", "list", "watch"]
+  # Named one by one because "*" would include the status subresource, and a source's
+  # status decides which artifact the controllers apply.
+  - apiGroups: ["source.toolkit.fluxcd.io"]
+    resources: ["buckets", "gitrepositories", "helmcharts", "helmrepositories", "ocirepositories"]
+    verbs: ["patch"]
+  - apiGroups: ["kustomize.toolkit.fluxcd.io"]
+    resources: ["kustomizations"]
+    verbs: ["patch"]
+  - apiGroups: ["helm.toolkit.fluxcd.io"]
+    resources: ["helmreleases"]
+    verbs: ["patch"]
+  - apiGroups: ["notification.toolkit.fluxcd.io"]
+    resources: ["alerts", "providers", "receivers"]
+    verbs: ["patch"]
+  - apiGroups: ["image.toolkit.fluxcd.io"]
+    resources: ["imagepolicies", "imagerepositories", "imageupdateautomations"]
+    verbs: ["patch"]
+  - apiGroups: ["fluxcd.controlplane.io"]
+    resources: ["fluxinstances", "resourcesetinputproviders", "resourcesets"]
+    verbs: ["patch"]

@@ -1,0 +1,54 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/validatingadmissionpolicy-admissionregistration-v1.json
+# Changing a Flux object's spec is as good as cluster-admin, because the Flux controllers
+# apply whatever it points at. This leaves the MCP server its reconcile, suspend and resume
+# tools, and refuses its other changes to Flux objects.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: flux-operator-mcp-operate
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups:
+          - source.toolkit.fluxcd.io
+          - kustomize.toolkit.fluxcd.io
+          - helm.toolkit.fluxcd.io
+          - notification.toolkit.fluxcd.io
+          - image.toolkit.fluxcd.io
+          - fluxcd.controlplane.io
+        apiVersions: ["*"]
+        operations: ["UPDATE"]
+        resources: ["*"]
+  matchConditions:
+    - name: from-the-mcp-server
+      expression: request.userInfo.username == "system:serviceaccount:flux-operator-mcp:flux-operator-mcp"
+    # The diff tool previews a change with a dry run, which saves nothing.
+    - name: not-a-dry-run
+      expression: "!(has(request.dryRun) && request.dryRun)"
+  variables:
+    # The last one is how the fluxcd.controlplane.io kinds are suspended.
+    - name: allowedAnnotations
+      expression: >-
+        ["reconcile.fluxcd.io/requestedAt", "reconcile.fluxcd.io/forceAt",
+        "reconcile.fluxcd.io/resetAt", "fluxcd.controlplane.io/reconcile"]
+  validations:
+    - expression: >-
+        (has(object.spec) ? dyn(object.spec) : dyn({})).transformMap(k, v, k != "suspend", v) ==
+        (has(oldObject.spec) ? dyn(oldObject.spec) : dyn({})).transformMap(k, v, k != "suspend", v)
+      message: The Flux MCP server may change only spec.suspend. Change the rest through Git.
+    - expression: >-
+        (has(object.metadata.annotations) ? object.metadata.annotations : {})
+        .transformMap(k, v, !(k in variables.allowedAnnotations), v) ==
+        (has(oldObject.metadata.annotations) ? oldObject.metadata.annotations : {})
+        .transformMap(k, v, !(k in variables.allowedAnnotations), v)
+      message: The Flux MCP server may change only the reconcile annotations.
+    - expression: >-
+        (has(object.metadata.labels) ? object.metadata.labels : {}) ==
+        (has(oldObject.metadata.labels) ? oldObject.metadata.labels : {}) &&
+        (has(object.metadata.finalizers) ? object.metadata.finalizers : []) ==
+        (has(oldObject.metadata.finalizers) ? oldObject.metadata.finalizers : []) &&
+        (has(object.metadata.ownerReferences) ? object.metadata.ownerReferences : []) ==
+        (has(oldObject.metadata.ownerReferences) ? oldObject.metadata.ownerReferences : [])
+      message: The Flux MCP server may not change labels, finalizers or owner references.

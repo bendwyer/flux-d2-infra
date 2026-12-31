@@ -8,3 +8,5 @@ resources:
   - clusterrole-flux-operator-mcp-operate.yaml
   - clusterrolebinding-flux-operator-mcp-operate.yaml
   - clusterrolebinding-flux-operator-mcp-view.yaml
+  - validatingadmissionpolicy-flux-operator-mcp-operate.yaml
+  - validatingadmissionpolicybinding-flux-operator-mcp-operate.yaml
