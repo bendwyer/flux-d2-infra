@@ -40,13 +40,12 @@
       "datasourceTemplate": "docker"
     },
     {
-      "description": "Sandbox image named inside the config file in Omnigent's chart values, which no built-in manager reads. Without the replace template, Renovate cannot add a digest.",
+      "description": "Sandbox image named inside the config file in Omnigent's chart values, which no built-in manager reads.",
       "customType": "regex",
       "managerFilePatterns": ["/components/omnigent/controllers/home/values\\.yaml$/"],
       "matchStrings": [
         "image:\\s+ghcr\\.io/bendwyer/containers/omnigent-sandbox:(?<currentValue>[^@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
       ],
-      "autoReplaceStringTemplate": "image: ghcr.io/bendwyer/containers/omnigent-sandbox:{{{newValue}}}{{#if newDigest}}@{{{newDigest}}}{{/if}}",
       "depNameTemplate": "ghcr.io/bendwyer/containers/omnigent-sandbox",
       "datasourceTemplate": "docker"
     },
