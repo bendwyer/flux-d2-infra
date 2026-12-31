@@ -65,6 +65,16 @@ spec:
               OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION: "true"
               # The only way to make someone an admin under OIDC.
               OMNIGENT_ADMIN_LIST_PATH: /etc/omnigent-server/admins
+              # For Claude Code in the sandboxes, which get these through sandbox.openshell.env.
+              # Logging prompts also logs Claude's replies.
+              CLAUDE_CODE_ENABLE_TELEMETRY: "1"
+              OTEL_METRICS_EXPORTER: otlp
+              OTEL_LOGS_EXPORTER: otlp
+              OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy-singleton.alloy-singleton.svc.cluster.local:4318
+              OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+              OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: cumulative
+              OTEL_LOG_USER_PROMPTS: "1"
+              OTEL_LOG_TOOL_DETAILS: "1"
     # Created by the chart so that a change here, such as a new sandbox image, restarts the server.
     configMaps:
       config:
@@ -84,10 +94,19 @@ spec:
                 # Built in the containers repo. Keep on the same release as the server.
                 image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0@sha256:9ad31f53fa6846a7bf1ec4092014fd21bf0290f8311d483d7ee30cd723293182
                 cluster: openshell
-                env: [OMNIGENT_RUNNER_ENV_PASSTHROUGH]
+                env:
+                  - OMNIGENT_RUNNER_ENV_PASSTHROUGH
+                  - CLAUDE_CODE_ENABLE_TELEMETRY
+                  - OTEL_METRICS_EXPORTER
+                  - OTEL_LOGS_EXPORTER
+                  - OTEL_EXPORTER_OTLP_ENDPOINT
+                  - OTEL_EXPORTER_OTLP_PROTOCOL
+                  - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+                  - OTEL_LOG_USER_PROMPTS
+                  - OTEL_LOG_TOOL_DETAILS
                 # Attach credentials here as OpenShell provider names, never as env values: agents
                 # then see a placeholder instead of the real one.
-                providers: [claude-subscription]
+                providers: [claude-subscription, claude-telemetry]
           # What the credential is, where it may be sent, and by which program.
           claude-subscription.yaml: |
             id: claude-subscription
@@ -107,25 +126,43 @@ spec:
                 access: read-write
                 enforcement: enforce
             binaries: [/usr/local/bin/claude, "/usr/local/lib/node_modules/@anthropic-ai/**"]
+          # Kept apart from the subscription, whose token would otherwise be allowed here too.
+          claude-telemetry.yaml: |
+            id: claude-telemetry
+            display_name: Claude Code telemetry
+            endpoints:
+              - host: alloy-singleton.alloy-singleton.svc.cluster.local
+                port: 4318
+                protocol: rest
+                enforcement: enforce
+                rules:
+                  - allow: {method: POST, path: /v1/metrics}
+                  - allow: {method: POST, path: /v1/logs}
+            binaries: [/usr/local/bin/claude, "/usr/local/lib/node_modules/@anthropic-ai/**"]
           load-credentials.sh: |
             set -eu
             export OPENSHELL_GATEWAY=openshell
+
+            for name in claude-subscription claude-telemetry; do
+              file=/etc/omnigent/$name.yaml
+              # An update has to name the version it replaces.
+              if version=$(openshell profile export "$name" -o yaml 2> /dev/null | grep '^resource_version:'); then
+                { echo "$version"; cat "$file"; } > /tmp/profile.yaml
+                openshell profile update "$name" -f /tmp/profile.yaml
+              else
+                openshell profile import -f "$file"
+              fi
+            done
+
             name=claude-subscription
-            file=/etc/omnigent/$name.yaml
-
-            # An update has to name the version it replaces.
-            if version=$(openshell profile export "$name" -o yaml 2> /dev/null | grep '^resource_version:'); then
-              { echo "$version"; cat "$file"; } > /tmp/profile.yaml
-              openshell profile update "$name" -f /tmp/profile.yaml
-            else
-              openshell profile import -f "$file"
-            fi
-
             if openshell provider get "$name" > /dev/null 2>&1; then
               openshell provider update "$name" --credential CLAUDE_CODE_OAUTH_TOKEN
             else
               openshell provider create --name "$name" --type "$name" --credential CLAUDE_CODE_OAUTH_TOKEN
             fi
+
+            name=claude-telemetry
+            openshell provider get "$name" > /dev/null 2>&1 || openshell provider create --name "$name" --type "$name"
           # Read by the OpenShell SDK as gateways/openshell/metadata.json.
           metadata.json: |
             {
@@ -145,6 +182,9 @@ spec:
             readOnly: true
           - path: /etc/omnigent/claude-subscription.yaml
             subPath: claude-subscription.yaml
+            readOnly: true
+          - path: /etc/omnigent/claude-telemetry.yaml
+            subPath: claude-telemetry.yaml
             readOnly: true
           - path: /etc/omnigent/load-credentials.sh
             subPath: load-credentials.sh
