@@ -5,6 +5,8 @@ kind: Kustomization
 resources:
   - ../base
   - clusternetworkpolicy-openshell-supervisors.yaml
+  - onepassworditem-openshell-pki-client.yaml
+  - onepassworditem-openshell-pki-server.yaml
   - resourcequota-sandboxes.yaml
   - runtimeclass-kata-openshell.yaml
 patches:

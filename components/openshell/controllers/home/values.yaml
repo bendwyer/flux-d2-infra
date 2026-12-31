@@ -14,3 +14,12 @@ spec:
       defaultRuntimeClassName: kata-openshell
       # A sandbox workspace is disposable, so it needs no replicas.
       workspaceStorageClass: longhorn-scratch
+      # Supplied rather than generated, so a reinstall keeps the certificate Omnigent trusts.
+      tls:
+        certSecretName: openshell-pki-server
+        clientCaSecretName: openshell-pki-server
+        clientTlsSecretName: openshell-pki-client
+      sandboxJwt:
+        signingSecretName: openshell-pki-server
+    pkiInitJob:
+      enabled: false
