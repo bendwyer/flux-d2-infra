@@ -10,6 +10,32 @@ spec:
   values:
     controllers:
       omnigent:
+        initContainers:
+          # Copies the Claude token from 1Password into OpenShell, which cannot read it there. A
+          # changed item restarts this pod, so a new token is picked up the same way.
+          load-credentials:
+            image:
+              repository: ghcr.io/bendwyer/containers/openshell-cli
+              tag: "0.1.15@sha256:3355f3d2d0ef875e654fc4cfe1395ebd8b8dad74f68383dd0991a359909c5fad"
+            command: ["sh", "/etc/omnigent/load-credentials.sh"]
+            env:
+              HOME: /home/omnigent
+              CLAUDE_CODE_OAUTH_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: omnigent-claude
+                    key: credential
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
         containers:
           app:
             env:
@@ -60,8 +86,46 @@ spec:
                 cluster: openshell
                 env: [OMNIGENT_RUNNER_ENV_PASSTHROUGH]
                 # Attach credentials here as OpenShell provider names, never as env values: agents
-                # then see a placeholder instead of the real one. Empty until sign-in is proven.
-                providers: []
+                # then see a placeholder instead of the real one.
+                providers: [claude-subscription]
+          # What the credential is, where it may be sent, and by which program.
+          claude-subscription.yaml: |
+            id: claude-subscription
+            display_name: Claude Code (subscription)
+            category: agent
+            inference_capable: true
+            credentials:
+              - name: oauth_token
+                env_vars: [CLAUDE_CODE_OAUTH_TOKEN]
+                required: true
+                auth_style: bearer
+                header_name: authorization
+            endpoints:
+              - host: api.anthropic.com
+                port: 443
+                protocol: rest
+                access: read-write
+                enforcement: enforce
+            binaries: [/usr/local/bin/claude, "/usr/local/lib/node_modules/@anthropic-ai/**"]
+          load-credentials.sh: |
+            set -eu
+            export OPENSHELL_GATEWAY=openshell
+            name=claude-subscription
+            file=/etc/omnigent/$name.yaml
+
+            # An update has to name the version it replaces.
+            if version=$(openshell profile export "$name" -o yaml 2> /dev/null | grep '^resource_version:'); then
+              { echo "$version"; cat "$file"; } > /tmp/profile.yaml
+              openshell profile update "$name" -f /tmp/profile.yaml
+            else
+              openshell profile import -f "$file"
+            fi
+
+            if openshell provider get "$name" > /dev/null 2>&1; then
+              openshell provider update "$name" --credential CLAUDE_CODE_OAUTH_TOKEN
+            else
+              openshell provider create --name "$name" --type "$name" --credential CLAUDE_CODE_OAUTH_TOKEN
+            fi
           # Read by the OpenShell SDK as gateways/openshell/metadata.json.
           metadata.json: |
             {
@@ -78,6 +142,12 @@ spec:
         globalMounts:
           - path: /etc/omnigent/config.yaml
             subPath: config.yaml
+            readOnly: true
+          - path: /etc/omnigent/claude-subscription.yaml
+            subPath: claude-subscription.yaml
+            readOnly: true
+          - path: /etc/omnigent/load-credentials.sh
+            subPath: load-credentials.sh
             readOnly: true
           - path: /home/omnigent/.config/openshell/gateways/openshell/metadata.json
             subPath: metadata.json

@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - ../base
   - cluster-omnigent-db.yaml
+  - onepassworditem-omnigent-claude.yaml
   - onepassworditem-omnigent-gateway.yaml
   - onepassworditem-omnigent-oidc.yaml
   - onepassworditem-omnigent-server.yaml
