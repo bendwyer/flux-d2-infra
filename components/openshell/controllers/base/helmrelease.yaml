@@ -1,0 +1,27 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/refs/heads/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openshell
+  namespace: openshell
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: openshell
+  # The chart refuses to render until the agent-sandbox component serves its API, and a
+  # HelmRelease cannot depend on the Kustomization that installs it.
+  install:
+    strategy:
+      name: RetryOnFailure
+      retryInterval: 1m
+  values:
+    server:
+      telemetryEnabled: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        memory: 512Mi

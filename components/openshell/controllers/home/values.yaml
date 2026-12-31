@@ -1,0 +1,16 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/refs/heads/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openshell
+  namespace: openshell
+spec:
+  interval: 1h
+  values:
+    server:
+      # Not optional on Talos: its host kernel sets ptrace_scope=2, which OpenShell's
+      # sandbox runtime cannot work under. The Kata guest kernel has no such limit.
+      defaultRuntimeClassName: kata-openshell
+      # A sandbox workspace is disposable, so it needs no replicas.
+      workspaceStorageClass: longhorn-scratch

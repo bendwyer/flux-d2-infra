@@ -89,6 +89,13 @@
       "matchUpdateTypes": ["minor", "major"],
       "automerge": false,
       "prConcurrentLimit": 10
+    },
+    {
+      "description": "agent-sandbox: manifests and controller image come from the same release, so move them together. Merged by hand: if the Sandbox API version changes, restart the gateway afterwards with kubectl -n openshell rollout restart statefulset/openshell.",
+      "matchPackageNames": ["kubernetes-sigs/agent-sandbox", "https://github.com/kubernetes-sigs/agent-sandbox", "registry.k8s.io/agent-sandbox/agent-sandbox-controller"],
+      "groupName": "agent-sandbox",
+      "automerge": false,
+      "prConcurrentLimit": 10
     }
   ]
 }
