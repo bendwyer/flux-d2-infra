@@ -1,0 +1,71 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/networkpolicy-networking-v1.json
+# The server directs coding agents, so it gets only the connections it needs: its database,
+# the OpenShell gateway and the sign-in service. It has no internet access.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: omnigent
+  namespace: omnigent
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: omnigent
+      app.kubernetes.io/instance: omnigent
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: tailscale
+        # Sandboxes report back through their supervisor.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshell
+          podSelector:
+            matchLabels:
+              openshell.ai/boundary-role: supervisor
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: omnigent-db
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshell
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: openshell
+              app.kubernetes.io/instance: openshell
+      ports:
+        - protocol: TCP
+          port: 8080
+    # tsidp's tailnet address. A policy cannot match a hostname, so this changes only if tsidp
+    # is registered as a new device, and sign-in fails until it is updated.
+    - to:
+        - ipBlock:
+            cidr: 100.77.73.11/32
+      ports:
+        - protocol: TCP
+          port: 443

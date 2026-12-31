@@ -52,6 +52,22 @@ spec:
         - tcp:
             destinationPort:
               number: 8080
+    # Where sandboxes started by Omnigent report back.
+    - name: omnigent
+      action: Pass
+      to:
+        - pods:
+            namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: omnigent
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: omnigent
+                app.kubernetes.io/instance: omnigent
+      protocols:
+        - tcp:
+            destinationPort:
+              number: 8000
     - name: private-ranges
       action: Deny
       to:

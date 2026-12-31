@@ -1,0 +1,100 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/refs/heads/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: omnigent
+  namespace: omnigent
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: bjw-s
+  values:
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      omnigent:
+        # The artifacts volume attaches to one node at a time.
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: ghcr.io/omnigent-ai/omnigent-server-openshell
+              tag: "v0.27.0@sha256:59779fe7ed262071c3fbd6f7e260716acba9b9ba4dec8f0d4d688cfe2c12bd4a"
+            env:
+              HOST: "0.0.0.0"
+              PORT: "8000"
+              # Also where the OpenShell SDK looks for its gateway settings.
+              HOME: /home/omnigent
+              ARTIFACT_DIR: /data/artifacts
+              OMNIGENT_CONFIG: /etc/omnigent/config.yaml
+              OMNIGENT_AUTH_ENABLED: "1"
+              OMNIGENT_AUTH_PROVIDER: oidc
+              OMNIGENT_DISABLE_TELEMETRY: "true"
+              # Sandboxes get this variable too: agents need the proxy settings it names
+              # to reach anything.
+              OMNIGENT_RUNNER_ENV_PASSTHROUGH: "https_proxy,http_proxy,HTTPS_PROXY,HTTP_PROXY,NO_PROXY,no_proxy"
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            resources:
+              requests:
+                cpu: 250m
+                memory: 1Gi
+              limits:
+                memory: 1Gi
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8000
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+              readiness:
+                <<: *probe
+              # Database migrations run before the server listens.
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: 8000
+                  periodSeconds: 5
+                  failureThreshold: 60
+    service:
+      omnigent:
+        controller: omnigent
+        ports:
+          http:
+            port: 8000
+    persistence:
+      artifacts:
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 10Gi
+        globalMounts:
+          - path: /data
+      home:
+        type: emptyDir
+        globalMounts:
+          - path: /home/omnigent
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp

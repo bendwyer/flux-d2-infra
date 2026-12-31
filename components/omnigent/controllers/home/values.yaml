@@ -1,0 +1,99 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/refs/heads/main/helmrelease-helm-v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: omnigent
+  namespace: omnigent
+spec:
+  interval: 1h
+  values:
+    controllers:
+      omnigent:
+        containers:
+          app:
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: omnigent-db-app
+                    key: uri
+              OMNIGENT_OIDC_ISSUER: https://idp.tail0c49c.ts.net
+              OMNIGENT_OIDC_REDIRECT_URI: https://omnigent.tail0c49c.ts.net/auth/callback
+              OMNIGENT_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: omnigent-oidc
+                    key: client_id
+              OMNIGENT_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: omnigent-oidc
+                    key: client_secret
+              OMNIGENT_OIDC_COOKIE_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: omnigent-server
+                    key: cookie_secret
+              # tsidp emits no email_verified claim, and Omnigent refuses a login without it.
+              OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION: "true"
+              # The only way to make someone an admin under OIDC.
+              OMNIGENT_ADMIN_LIST_PATH: /etc/omnigent-server/admins
+    # Created by the chart so that a change here, such as a new sandbox image, restarts the server.
+    configMaps:
+      config:
+        data:
+          config.yaml: |
+            sandbox:
+              provider: openshell
+              # Deletes a sandbox once it has been offline for a day, along with any unsaved work
+              # in it. A finished job's sandbox stays online, so it is not covered.
+              reaper:
+                enabled: true
+                terminate_after_offline_days: 1
+                sweep_interval_s: 3600
+              # Where a sandbox reports back. The tailnet address is closed to sandboxes.
+              server_url: http://omnigent.omnigent.svc.cluster.local:8000
+              openshell:
+                # Built in the containers repo. Keep on the same release as the server.
+                image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0
+                cluster: openshell
+                env: [OMNIGENT_RUNNER_ENV_PASSTHROUGH]
+                # Attach credentials here as OpenShell provider names, never as env values: agents
+                # then see a placeholder instead of the real one. Empty until sign-in is proven.
+                providers: []
+          # Read by the OpenShell SDK as gateways/openshell/metadata.json.
+          metadata.json: |
+            {
+              "name": "openshell",
+              "gateway_endpoint": "https://openshell.openshell.svc.cluster.local:8080",
+              "is_remote": false,
+              "gateway_port": 0,
+              "auth_mode": "mtls"
+            }
+    persistence:
+      config:
+        type: configMap
+        identifier: config
+        globalMounts:
+          - path: /etc/omnigent/config.yaml
+            subPath: config.yaml
+            readOnly: true
+          - path: /home/omnigent/.config/openshell/gateways/openshell/metadata.json
+            subPath: metadata.json
+            readOnly: true
+      gateway:
+        type: secret
+        name: omnigent-gateway
+        globalMounts:
+          - path: /home/omnigent/.config/openshell/gateways/openshell/mtls
+            readOnly: true
+      admins:
+        type: secret
+        name: omnigent-server
+        items:
+          - key: admins
+            path: admins
+        globalMounts:
+          - path: /etc/omnigent-server
+            readOnly: true

@@ -1,0 +1,27 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: omnigent
+  namespace: omnigent
+  labels:
+    app.kubernetes.io/part-of: k8s-monitoring
+spec:
+  groups:
+    - name: omnigent.rules
+      rules:
+        - alert: OmnigentSandboxSlotsFull
+          expr: |
+            kube_resourcequota{namespace="openshell", resourcequota="sandboxes", type="used"}
+            >= on(namespace, resourcequota, resource)
+            kube_resourcequota{namespace="openshell", resourcequota="sandboxes", type="hard"}
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "All {{ $value }} agent sandbox slots have been in use for an hour"
+            description: >-
+              New Omnigent jobs fail until a slot is free. Finished jobs keep their
+              sandbox, so delete sessions that are no longer needed in Omnigent. A
+              sandbox with no session came from a failed launch, and has to be
+              deleted with openshell sandbox delete.
