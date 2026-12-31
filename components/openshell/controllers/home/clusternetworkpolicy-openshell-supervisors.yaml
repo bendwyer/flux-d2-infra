@@ -1,0 +1,65 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/CustomResourceDefinition/catalog/refs/heads/main/schema/policy.networking.k8s.io/clusternetworkpolicy_v1beta1.json
+# OpenShell gives its supervisors unrestricted egress, and a NetworkPolicy can only add to
+# that. An Admin tier policy is evaluated first, so it can take the private ranges away.
+apiVersion: policy.networking.k8s.io/v1beta1
+kind: ClusterNetworkPolicy
+metadata:
+  name: openshell-supervisors
+spec:
+  tier: Admin
+  # The lowest number wins, so any cluster-wide Admin allow needs a higher one than this.
+  priority: 100
+  subject:
+    pods:
+      namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: openshell
+      podSelector:
+        matchLabels:
+          openshell.ai/boundary-role: supervisor
+  # Pass hands the decision to OpenShell's own policies. Accept would override them.
+  egress:
+    - name: dns
+      action: Pass
+      to:
+        - pods:
+            namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: kube-system
+            podSelector:
+              matchLabels:
+                k8s-app: kube-dns
+      protocols:
+        - udp:
+            destinationPort:
+              number: 53
+        - tcp:
+            destinationPort:
+              number: 53
+    - name: gateway
+      action: Pass
+      to:
+        - pods:
+            namespaceSelector:
+              matchLabels:
+                kubernetes.io/metadata.name: openshell
+            podSelector:
+              matchLabels:
+                app.kubernetes.io/name: openshell
+                app.kubernetes.io/instance: openshell
+      protocols:
+        - tcp:
+            destinationPort:
+              number: 8080
+    - name: private-ranges
+      action: Deny
+      to:
+        - networks:
+            - 10.0.0.0/8
+            - 100.64.0.0/10 # tailnet
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - fc00::/7 # ULA, which holds the tailnet's fd7a:115c:a1e0::/48
+            - fe80::/10
