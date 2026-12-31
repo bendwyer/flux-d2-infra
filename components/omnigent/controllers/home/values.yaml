@@ -56,7 +56,7 @@ spec:
               server_url: http://omnigent.omnigent.svc.cluster.local:8000
               openshell:
                 # Built in the containers repo. Keep on the same release as the server.
-                image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0
+                image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0@sha256:9ad31f53fa6846a7bf1ec4092014fd21bf0290f8311d483d7ee30cd723293182
                 cluster: openshell
                 env: [OMNIGENT_RUNNER_ENV_PASSTHROUGH]
                 # Attach credentials here as OpenShell provider names, never as env values: agents
