@@ -1,0 +1,48 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/daemonset-apps-v1.json
+# Does nothing except keep the sandbox image on every node, so that no session waits for the
+# download. The kubelet deletes images that no pod has used for a week.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: omnigent-sandbox-image
+  namespace: omnigent
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: omnigent-sandbox-image
+  updateStrategy:
+    rollingUpdate:
+      # Every node downloads a new image at once.
+      maxUnavailable: 100%
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: omnigent-sandbox-image
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # sleep ignores the polite stop signal.
+      terminationGracePeriodSeconds: 1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sleep
+          # The same image as sandbox.openshell.image in values.yaml.
+          image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0@sha256:9ad31f53fa6846a7bf1ec4092014fd21bf0290f8311d483d7ee30cd723293182
+          command: ["sleep", "infinity"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 1m
+              memory: 8Mi
+            limits:
+              memory: 16Mi
