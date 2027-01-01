@@ -34,7 +34,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: reviews
-              image: ghcr.io/bendwyer/containers/agent-review:0.4.0@sha256:8672e484fbbbf6b21fd99e16843c801bd4cfa5811ff6ca4287627816c6ef6b1a
+              image: ghcr.io/bendwyer/containers/agent-review:0.5.0@sha256:7fde9c607131323ed4bbc8575d9ed388cf2dc8fa40693558c749c2ffcf66c5b4
               env:
                 - name: OMNIGENT_URL
                   value: http://omnigent.omnigent.svc.cluster.local:8000
