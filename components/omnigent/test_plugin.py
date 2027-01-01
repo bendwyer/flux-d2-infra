@@ -97,7 +97,7 @@ class Reviews(unittest.TestCase):
             "outside-pr-review": [],
         }
         # Omnigent only logs a path it cannot load, so a wrong one would go unnoticed.
-        paths = {path.stem: path for path in map(Path, os.environ["AGENTS"].replace(" ", "").split(":"))}
+        paths = {path.stem: path for path in map(Path, os.environ["AGENTS"].split(":"))}
         self.assertEqual(set(paths), set(agents))
         for name, tools in agents.items():
             with self.subTest(name):

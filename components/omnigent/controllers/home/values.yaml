@@ -77,13 +77,12 @@ spec:
               # Where Python finds the plugin's registration.
               PYTHONPATH: /etc/omnigent-plugins
               OMNIGENT_FEATURES: sandbox_profiles
-              # Omnigent ignores the spaces this leaves between the paths.
-              OMNIGENT_BUILTIN_AGENT_DIRS: >-
-                /etc/omnigent-agents/correctness-review.yaml:
-                /etc/omnigent-agents/security-review.yaml:
-                /etc/omnigent-agents/intent-review.yaml:
-                /etc/omnigent-agents/challenge-review.yaml:
-                /etc/omnigent-agents/outside-pr-review.yaml
+              OMNIGENT_BUILTIN_AGENT_DIRS: "\
+                /etc/omnigent-agents/correctness-review.yaml:\
+                /etc/omnigent-agents/security-review.yaml:\
+                /etc/omnigent-agents/intent-review.yaml:\
+                /etc/omnigent-agents/challenge-review.yaml:\
+                /etc/omnigent-agents/outside-pr-review.yaml"
               # For Claude Code in the sandboxes, which get these through sandbox.openshell.env.
               # Logging prompts also logs Claude's replies.
               CLAUDE_CODE_ENABLE_TELEMETRY: "1"
