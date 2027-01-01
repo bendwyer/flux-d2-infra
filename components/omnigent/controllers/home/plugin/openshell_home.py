@@ -20,7 +20,7 @@ from omnigent.onboarding.sandboxes.types import SandboxConfigError
 from omnigent.server.routes.client_credentials import configured_machine_sub
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-NAME = "openshell_profiles"
+NAME = "openshell_home"
 # Same lifetime as Omnigent's own OpenShell sandboxes.
 TOKEN_TTL_S = 7 * 24 * 3600
 
@@ -102,7 +102,7 @@ class ProfileLauncher(OpenShellSandboxLauncher):
 
 def contribution() -> SandboxProviderContribution:
     return SandboxProviderContribution(
-        name="openshell-profiles",
+        name="openshell-home",
         providers={
             NAME: SandboxProviderMetadata(
                 name=NAME,

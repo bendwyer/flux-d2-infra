@@ -95,7 +95,7 @@ spec:
           config.yaml: |
             sandbox:
               # The plugin in plugin/, which adds the profiles below to Omnigent's OpenShell support.
-              provider: openshell_profiles
+              provider: openshell_home
               default_profile_id: no-github
               # Deletes a sandbox once it has been offline for a day, along with any unsaved work
               # in it. A finished job's sandbox stays online, so it is not covered.
@@ -105,7 +105,7 @@ spec:
                 sweep_interval_s: 3600
               # Where a sandbox reports back. The tailnet address is closed to sandboxes.
               server_url: http://omnigent.omnigent.svc.cluster.local:8000
-              openshell_profiles:
+              openshell_home:
                 # Built in the containers repo. Keep on the same release as the server.
                 image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0@sha256:9ad31f53fa6846a7bf1ec4092014fd21bf0290f8311d483d7ee30cd723293182
                 cluster: openshell
@@ -123,13 +123,13 @@ spec:
                 # then see a placeholder instead of the real one.
                 profiles:
                   - id: no-github
-                    name: No GitHub
-                    description: Claude only
+                    name: Isolated
+                    description: Agent model access only. For general questions, scratch work, and anything untrusted.
                     providers: [claude-subscription, claude-telemetry]
                     automation: true
                   - id: public-repos
-                    name: Public repos
-                    description: Claude, and downloading the public repositories
+                    name: Public
+                    description: Downloads any public GitHub repo. Cannot push. For reviews and questions about code.
                     providers: [claude-subscription, claude-telemetry, github-checkout]
                     automation: true
           # What the credential is, where it may be sent, and by which program.
@@ -164,7 +164,7 @@ spec:
                   - allow: {method: POST, path: /v1/metrics}
                   - allow: {method: POST, path: /v1/logs}
             binaries: [/usr/local/bin/claude, "/usr/local/lib/node_modules/@anthropic-ai/**"]
-          # Lets git, and nothing else, download these public repositories. It needs no credential.
+          # Lets git, and nothing else, download any public repository. It needs no credential.
           github-checkout.yaml: |
             id: github-checkout
             display_name: GitHub checkout
@@ -174,8 +174,8 @@ spec:
                 protocol: rest
                 enforcement: enforce
                 rules:
-                  - allow: {method: GET, path: "/bendwyer/*/info/refs"}
-                  - allow: {method: POST, path: "/bendwyer/*/git-upload-pack"}
+                  - allow: {method: GET, path: "/*/*/info/refs"}
+                  - allow: {method: POST, path: "/*/*/git-upload-pack"}
             binaries: [/usr/bin/git, "/usr/lib/git-core/*"]
           load-credentials.sh: |
             set -eu
@@ -242,13 +242,13 @@ spec:
           omnigent:
             app:
               # Omnigent loads providers only from its own community folder.
-              - path: /build/omnigent/community/sandbox/openshell_profiles.py
-                subPath: openshell_profiles.py
+              - path: /build/omnigent/community/sandbox/openshell_home.py
+                subPath: openshell_home.py
                 readOnly: true
-              - path: /etc/omnigent-plugins/openshell_profiles-1.dist-info/entry_points.txt
+              - path: /etc/omnigent-plugins/openshell_home-1.dist-info/entry_points.txt
                 subPath: entry_points.txt
                 readOnly: true
-              - path: /etc/omnigent-plugins/openshell_profiles-1.dist-info/METADATA
+              - path: /etc/omnigent-plugins/openshell_home-1.dist-info/METADATA
                 subPath: METADATA
                 readOnly: true
               - path: /etc/omnigent-plugins/start.sh
