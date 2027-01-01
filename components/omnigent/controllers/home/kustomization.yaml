@@ -18,7 +18,7 @@ configMapGenerator:
   - name: omnigent-plugin
     namespace: omnigent
     files:
-      - plugin/openshell_profiles.py
+      - plugin/openshell_home.py
       - plugin/entry_points.txt
       - plugin/METADATA
       - plugin/start.sh

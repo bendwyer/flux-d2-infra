@@ -16,7 +16,7 @@ from omnigent.onboarding.sandboxes.types import SandboxConfigError
 from omnigent.server.managed_hosts import parse_sandbox_config
 from omnigent.spec import load
 
-NAME = "openshell_profiles"
+NAME = "openshell_home"
 PERSON = SandboxProfileContext(user_id="someone@example.com", workspace_id=1)
 MACHINE = SandboxProfileContext(user_id=os.environ["OMNIGENT_MACHINE_SUB"], workspace_id=1)
 
