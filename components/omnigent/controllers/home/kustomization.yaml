@@ -24,10 +24,6 @@ configMapGenerator:
       - plugin/start.sh
       - agents/pr-review.yaml
       - agents/outside-pr-review.yaml
-  - name: omnigent-reviews
-    namespace: omnigent
-    files:
-      - reviews/review.py
 configurations:
   - kustomizeconfig.yaml
 patches:

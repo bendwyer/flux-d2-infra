@@ -34,9 +34,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: reviews
-              # The server's own image, for its Python and the JWT library GitHub Apps need.
-              image: ghcr.io/omnigent-ai/omnigent-server-openshell:v0.27.0@sha256:59779fe7ed262071c3fbd6f7e260716acba9b9ba4dec8f0d4d688cfe2c12bd4a
-              command: ["python", "-I", "/reviews/review.py"]
+              image: ghcr.io/bendwyer/containers/agent-review:0.1.0@sha256:3274306a5a37910601f8d3ea0131dfa01425ebe2575c5f897c0edf0be902cdfd
               env:
                 - name: OMNIGENT_URL
                   value: http://omnigent.omnigent.svc.cluster.local:8000
@@ -79,11 +77,3 @@ spec:
                   memory: 64Mi
                 limits:
                   memory: 128Mi
-              volumeMounts:
-                - name: reviews
-                  mountPath: /reviews
-                  readOnly: true
-          volumes:
-            - name: reviews
-              configMap:
-                name: omnigent-reviews
