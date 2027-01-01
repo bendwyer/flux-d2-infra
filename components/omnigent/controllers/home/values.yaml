@@ -124,7 +124,7 @@ spec:
                 profiles:
                   - id: no-github
                     name: Isolated
-                    description: Agent model access only. For general questions, scratch work and anything untrusted.
+                    description: Agent model access only. For general questions, scratch work, and anything untrusted.
                     providers: [claude-subscription, claude-telemetry]
                     automation: true
                   - id: public-repos
