@@ -38,6 +38,7 @@ spec:
                 memory: 128Mi
         containers:
           app:
+            command: ["sh", "/etc/omnigent-plugins/start.sh"]
             env:
               DATABASE_URL:
                 valueFrom:
@@ -65,6 +66,18 @@ spec:
               OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION: "true"
               # The only way to make someone an admin under OIDC.
               OMNIGENT_ADMIN_LIST_PATH: /etc/omnigent-server/admins
+              # Automated jobs sign in as this user, which is not an admin and owns nothing of yours.
+              OMNIGENT_MACHINE_CLIENT_ID: bendwyer-agents
+              OMNIGENT_MACHINE_SUB: bendwyer-agents
+              MACHINE_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: omnigent-machine
+                    key: client_secret
+              # Where Python finds the plugin's registration.
+              PYTHONPATH: /etc/omnigent-plugins
+              OMNIGENT_FEATURES: sandbox_profiles
+              OMNIGENT_BUILTIN_AGENT_DIRS: /etc/omnigent-agents/pr-review.yaml:/etc/omnigent-agents/outside-pr-review.yaml
               # For Claude Code in the sandboxes, which get these through sandbox.openshell.env.
               # Logging prompts also logs Claude's replies.
               CLAUDE_CODE_ENABLE_TELEMETRY: "1"
@@ -81,7 +94,9 @@ spec:
         data:
           config.yaml: |
             sandbox:
-              provider: openshell
+              # The plugin in plugin/, which adds the profiles below to Omnigent's OpenShell support.
+              provider: openshell_profiles
+              default_profile_id: no-github
               # Deletes a sandbox once it has been offline for a day, along with any unsaved work
               # in it. A finished job's sandbox stays online, so it is not covered.
               reaper:
@@ -90,7 +105,7 @@ spec:
                 sweep_interval_s: 3600
               # Where a sandbox reports back. The tailnet address is closed to sandboxes.
               server_url: http://omnigent.omnigent.svc.cluster.local:8000
-              openshell:
+              openshell_profiles:
                 # Built in the containers repo. Keep on the same release as the server.
                 image: ghcr.io/bendwyer/containers/omnigent-sandbox:0.27.0@sha256:9ad31f53fa6846a7bf1ec4092014fd21bf0290f8311d483d7ee30cd723293182
                 cluster: openshell
@@ -106,7 +121,17 @@ spec:
                   - OTEL_LOG_TOOL_DETAILS
                 # Attach credentials here as OpenShell provider names, never as env values: agents
                 # then see a placeholder instead of the real one.
-                providers: [claude-subscription, claude-telemetry]
+                profiles:
+                  - id: no-github
+                    name: No GitHub
+                    description: Claude only
+                    providers: [claude-subscription, claude-telemetry]
+                    automation: true
+                  - id: public-repos
+                    name: Public repos
+                    description: Claude, and downloading the public repositories
+                    providers: [claude-subscription, claude-telemetry, github-checkout]
+                    automation: true
           # What the credential is, where it may be sent, and by which program.
           claude-subscription.yaml: |
             id: claude-subscription
@@ -139,11 +164,24 @@ spec:
                   - allow: {method: POST, path: /v1/metrics}
                   - allow: {method: POST, path: /v1/logs}
             binaries: [/usr/local/bin/claude, "/usr/local/lib/node_modules/@anthropic-ai/**"]
+          # Lets git, and nothing else, download these public repositories. It needs no credential.
+          github-checkout.yaml: |
+            id: github-checkout
+            display_name: GitHub checkout
+            endpoints:
+              - host: github.com
+                port: 443
+                protocol: rest
+                enforcement: enforce
+                rules:
+                  - allow: {method: GET, path: "/bendwyer/*/info/refs"}
+                  - allow: {method: POST, path: "/bendwyer/*/git-upload-pack"}
+            binaries: [/usr/bin/git, "/usr/lib/git-core/*"]
           load-credentials.sh: |
             set -eu
             export OPENSHELL_GATEWAY=openshell
 
-            for name in claude-subscription claude-telemetry; do
+            for name in claude-subscription claude-telemetry github-checkout; do
               file=/etc/omnigent/$name.yaml
               # An update has to name the version it replaces.
               if version=$(openshell profile export "$name" -o yaml 2> /dev/null | grep '^resource_version:'); then
@@ -161,8 +199,9 @@ spec:
               openshell provider create --name "$name" --type "$name" --credential CLAUDE_CODE_OAUTH_TOKEN
             fi
 
-            name=claude-telemetry
-            openshell provider get "$name" > /dev/null 2>&1 || openshell provider create --name "$name" --type "$name"
+            for name in claude-telemetry github-checkout; do
+              openshell provider get "$name" > /dev/null 2>&1 || openshell provider create --name "$name" --type "$name"
+            done
           # Read by the OpenShell SDK as gateways/openshell/metadata.json.
           metadata.json: |
             {
@@ -186,12 +225,41 @@ spec:
           - path: /etc/omnigent/claude-telemetry.yaml
             subPath: claude-telemetry.yaml
             readOnly: true
+          - path: /etc/omnigent/github-checkout.yaml
+            subPath: github-checkout.yaml
+            readOnly: true
           - path: /etc/omnigent/load-credentials.sh
             subPath: load-credentials.sh
             readOnly: true
           - path: /home/omnigent/.config/openshell/gateways/openshell/metadata.json
             subPath: metadata.json
             readOnly: true
+      # Made by kustomization.yaml from plugin/ and agents/.
+      plugin:
+        type: configMap
+        name: omnigent-plugin
+        advancedMounts:
+          omnigent:
+            app:
+              # Omnigent loads providers only from its own community folder.
+              - path: /build/omnigent/community/sandbox/openshell_profiles.py
+                subPath: openshell_profiles.py
+                readOnly: true
+              - path: /etc/omnigent-plugins/openshell_profiles-1.dist-info/entry_points.txt
+                subPath: entry_points.txt
+                readOnly: true
+              - path: /etc/omnigent-plugins/openshell_profiles-1.dist-info/METADATA
+                subPath: METADATA
+                readOnly: true
+              - path: /etc/omnigent-plugins/start.sh
+                subPath: start.sh
+                readOnly: true
+              - path: /etc/omnigent-agents/pr-review.yaml
+                subPath: pr-review.yaml
+                readOnly: true
+              - path: /etc/omnigent-agents/outside-pr-review.yaml
+                subPath: outside-pr-review.yaml
+                readOnly: true
       gateway:
         type: secret
         name: omnigent-gateway

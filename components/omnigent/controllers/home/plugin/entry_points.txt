@@ -1,0 +1,2 @@
+[omnigent.sandbox_providers]
+openshell-profiles = omnigent.community.sandbox.openshell_profiles:contribution

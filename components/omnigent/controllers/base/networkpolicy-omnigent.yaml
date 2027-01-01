@@ -27,6 +27,9 @@ spec:
           podSelector:
             matchLabels:
               openshell.ai/boundary-role: supervisor
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: omnigent-reviews
       ports:
         - protocol: TCP
           port: 8000
