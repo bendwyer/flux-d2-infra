@@ -88,13 +88,23 @@ class Reviews(unittest.TestCase):
         self.assertEqual(providers["public-repos"], [*common, "github-checkout"])
 
     def test_its_agents_load_with_their_tool_limits(self):
-        for name, tools in {
-            "pr-review": ["Read", "Grep", "Glob"],
+        read_only = ["Read", "Grep", "Glob"]
+        agents = {
+            "correctness-review": read_only,
+            "security-review": read_only,
+            "intent-review": read_only,
+            "challenge-review": read_only,
             "outside-pr-review": [],
-        }.items():
+        }
+        # Omnigent only logs a path it cannot load, so a wrong one would go unnoticed.
+        paths = {path.stem: path for path in map(Path, os.environ["AGENTS"].split(":"))}
+        self.assertEqual(set(paths), set(agents))
+        for name, tools in agents.items():
             with self.subTest(name):
-                path = Path(f"/agents/{name}.yaml")
-                self.assertEqual(load(path).name, name)
+                path = paths[name]
+                agent = load(path)
+                self.assertEqual(agent.name, name)
+                self.assertIn(agent.executor.model, ("opus", "sonnet"))
                 (policy,) = yaml.safe_load(path.read_text())["policies"].values()
                 self.assertTrue(policy["handler"].endswith(".allow_only_tools"))
                 self.assertEqual(policy["factory_params"], {"tools": tools})

@@ -1,6 +1,6 @@
 ---
 # yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/resourcequota-v1.json
-# Omnigent has no limit on simultaneous sandboxes, and each can use over 1 GB.
+# Omnigent has no limit on simultaneous sandboxes, so this stops a runaway job from filling the nodes.
 apiVersion: v1
 kind: ResourceQuota
 metadata:
@@ -8,4 +8,4 @@ metadata:
   namespace: openshell
 spec:
   hard:
-    count/sandboxes.agents.x-k8s.io: "3"
+    count/sandboxes.agents.x-k8s.io: "10"

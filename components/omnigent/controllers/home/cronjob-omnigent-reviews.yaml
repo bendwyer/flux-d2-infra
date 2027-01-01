@@ -8,7 +8,7 @@ metadata:
   namespace: omnigent
 spec:
   schedule: "*/5 * * * *"
-  # Reviews run one at a time, because there are only a few sandbox slots.
+  # One job at a time. Each review already runs several sandboxes.
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 120
   successfulJobsHistoryLimit: 1
@@ -34,7 +34,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: reviews
-              image: ghcr.io/bendwyer/containers/agent-review:0.1.0@sha256:3274306a5a37910601f8d3ea0131dfa01425ebe2575c5f897c0edf0be902cdfd
+              image: ghcr.io/bendwyer/containers/agent-review:0.2.0@sha256:fb68d445debd63dff47637761957c9369730282b93b457f6f8c412b3ff0ebe69
               env:
                 - name: OMNIGENT_URL
                   value: http://omnigent.omnigent.svc.cluster.local:8000

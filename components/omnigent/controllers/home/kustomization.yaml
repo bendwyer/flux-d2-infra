@@ -22,7 +22,13 @@ configMapGenerator:
       - plugin/entry_points.txt
       - plugin/METADATA
       - plugin/start.sh
-      - agents/pr-review.yaml
+  - name: omnigent-agents
+    namespace: omnigent
+    files:
+      - agents/correctness-review.yaml
+      - agents/security-review.yaml
+      - agents/intent-review.yaml
+      - agents/challenge-review.yaml
       - agents/outside-pr-review.yaml
 configurations:
   - kustomizeconfig.yaml

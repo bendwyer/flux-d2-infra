@@ -77,7 +77,12 @@ spec:
               # Where Python finds the plugin's registration.
               PYTHONPATH: /etc/omnigent-plugins
               OMNIGENT_FEATURES: sandbox_profiles
-              OMNIGENT_BUILTIN_AGENT_DIRS: /etc/omnigent-agents/pr-review.yaml:/etc/omnigent-agents/outside-pr-review.yaml
+              OMNIGENT_BUILTIN_AGENT_DIRS: "\
+                /etc/omnigent-agents/correctness-review.yaml:\
+                /etc/omnigent-agents/security-review.yaml:\
+                /etc/omnigent-agents/intent-review.yaml:\
+                /etc/omnigent-agents/challenge-review.yaml:\
+                /etc/omnigent-agents/outside-pr-review.yaml"
               # For Claude Code in the sandboxes, which get these through sandbox.openshell.env.
               # Logging prompts also logs Claude's replies.
               CLAUDE_CODE_ENABLE_TELEMETRY: "1"
@@ -121,15 +126,16 @@ spec:
                   - OTEL_LOG_TOOL_DETAILS
                 # Attach credentials here as OpenShell provider names, never as env values: agents
                 # then see a placeholder instead of the real one.
+                # The picker cuts a description off after two lines, so keep each under 70 characters or so.
                 profiles:
                   - id: no-github
                     name: Isolated
-                    description: Agent model access only. For general questions, scratch work, and anything untrusted.
+                    description: Agent model access only. For questions and anything untrusted.
                     providers: [claude-subscription, claude-telemetry]
                     automation: true
                   - id: public-repos
                     name: Public
-                    description: Downloads any public GitHub repo. Cannot push. For reviews and questions about code.
+                    description: Reads public GitHub repos, can't push. For reviews and code questions.
                     providers: [claude-subscription, claude-telemetry, github-checkout]
                     automation: true
           # What the credential is, where it may be sent, and by which program.
@@ -234,7 +240,15 @@ spec:
           - path: /home/omnigent/.config/openshell/gateways/openshell/metadata.json
             subPath: metadata.json
             readOnly: true
-      # Made by kustomization.yaml from plugin/ and agents/.
+      # Both made by kustomization.yaml, from agents/ and plugin/.
+      agents:
+        type: configMap
+        name: omnigent-agents
+        advancedMounts:
+          omnigent:
+            app:
+              - path: /etc/omnigent-agents
+                readOnly: true
       plugin:
         type: configMap
         name: omnigent-plugin
@@ -253,12 +267,6 @@ spec:
                 readOnly: true
               - path: /etc/omnigent-plugins/start.sh
                 subPath: start.sh
-                readOnly: true
-              - path: /etc/omnigent-agents/pr-review.yaml
-                subPath: pr-review.yaml
-                readOnly: true
-              - path: /etc/omnigent-agents/outside-pr-review.yaml
-                subPath: outside-pr-review.yaml
                 readOnly: true
       gateway:
         type: secret
