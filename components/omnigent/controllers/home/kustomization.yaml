@@ -5,10 +5,30 @@ kind: Kustomization
 resources:
   - ../base
   - cluster-omnigent-db.yaml
+  - cronjob-omnigent-reviews.yaml
   - daemonset-omnigent-sandbox-image.yaml
+  - networkpolicy-omnigent-reviews.yaml
+  - onepassworditem-bendwyer-agents-github-app.yaml
   - onepassworditem-omnigent-claude.yaml
   - onepassworditem-omnigent-gateway.yaml
+  - onepassworditem-omnigent-machine.yaml
   - onepassworditem-omnigent-oidc.yaml
   - onepassworditem-omnigent-server.yaml
+configMapGenerator:
+  - name: omnigent-plugin
+    namespace: omnigent
+    files:
+      - plugin/openshell_profiles.py
+      - plugin/entry_points.txt
+      - plugin/METADATA
+      - plugin/start.sh
+      - agents/pr-review.yaml
+      - agents/outside-pr-review.yaml
+  - name: omnigent-reviews
+    namespace: omnigent
+    files:
+      - reviews/review.py
+configurations:
+  - kustomizeconfig.yaml
 patches:
   - path: values.yaml

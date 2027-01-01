@@ -1,0 +1,9 @@
+---
+# Lets the generated ConfigMap's name, which changes with its content, reach the HelmRelease. A
+# changed plugin or agent then restarts the server.
+nameReference:
+  - kind: ConfigMap
+    version: v1
+    fieldSpecs:
+      - path: spec/values/persistence/plugin/name
+        kind: HelmRelease

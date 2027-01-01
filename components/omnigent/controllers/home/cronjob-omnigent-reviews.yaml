@@ -1,0 +1,89 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/master/master-standalone-strict/cronjob-batch-v1.json
+# Reviews a pull request once someone with write access gives it the agent-review label.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: omnigent-reviews
+  namespace: omnigent
+spec:
+  schedule: "*/5 * * * *"
+  # Reviews run one at a time, because there are only a few sandbox slots.
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      # The label is already gone by then, so a retry would find nothing to do.
+      backoffLimit: 0
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: omnigent-reviews
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: reviews
+              # The server's own image, for its Python and the JWT library GitHub Apps need.
+              image: ghcr.io/omnigent-ai/omnigent-server-openshell:v0.27.0@sha256:59779fe7ed262071c3fbd6f7e260716acba9b9ba4dec8f0d4d688cfe2c12bd4a
+              command: ["python", "-I", "/reviews/review.py"]
+              env:
+                - name: OMNIGENT_URL
+                  value: http://omnigent.omnigent.svc.cluster.local:8000
+                - name: MACHINE_CLIENT_ID
+                  value: bendwyer-agents
+                - name: MACHINE_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: omnigent-machine
+                      key: client_secret
+                - name: APP_CLIENT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: bendwyer-agents-github-app
+                      key: client_id
+                - name: APP_INSTALLATION_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: bendwyer-agents-github-app
+                      key: installation_id
+                - name: APP_PRIVATE_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: bendwyer-agents-github-app
+                      key: private-key
+                # The first admin can watch each review in Omnigent.
+                - name: ADMINS
+                  valueFrom:
+                    secretKeyRef:
+                      name: omnigent-server
+                      key: admins
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 64Mi
+                limits:
+                  memory: 128Mi
+              volumeMounts:
+                - name: reviews
+                  mountPath: /reviews
+                  readOnly: true
+          volumes:
+            - name: reviews
+              configMap:
+                name: omnigent-reviews
