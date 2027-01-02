@@ -132,6 +132,10 @@ spec:
                     description: Reads public GitHub repos, can't push. For reviews and code questions.
                     providers: [claude-subscription, claude-telemetry, github-checkout]
                     automation: true
+                  - id: evals
+                    name: Evals
+                    description: Like Public, and Python can download packages. For agent tests.
+                    providers: [claude-subscription, claude-telemetry, github-checkout, pypi-download]
           # What the credential is, where it may be sent, and by which program.
           claude-subscription.yaml: |
             id: claude-subscription
@@ -177,11 +181,31 @@ spec:
                   - allow: {method: GET, path: "/*/*/info/refs"}
                   - allow: {method: POST, path: "/*/*/git-upload-pack"}
             binaries: [/usr/bin/git, "/usr/lib/git-core/*"]
+          # Lets Python download packages without a credential. Programs are matched by their
+          # executable, so this covers every Python script in the sandbox and not only pip.
+          pypi-download.yaml: |
+            id: pypi-download
+            display_name: PyPI downloads
+            endpoints:
+              - host: pypi.org
+                port: 443
+                protocol: rest
+                enforcement: enforce
+                rules:
+                  - allow: {method: GET, path: "/simple/**"}
+              - host: files.pythonhosted.org
+                port: 443
+                protocol: rest
+                enforcement: enforce
+                rules:
+                  - allow: {method: GET, path: "/packages/**"}
+            # Has to follow the Python version of the sandbox image, or downloads are refused.
+            binaries: [/usr/local/bin/python3.12]
           load-credentials.sh: |
             set -eu
             export OPENSHELL_GATEWAY=openshell
 
-            for name in claude-subscription claude-telemetry github-checkout; do
+            for name in claude-subscription claude-telemetry github-checkout pypi-download; do
               file=/etc/omnigent/$name.yaml
               # An update has to name the version it replaces.
               if version=$(openshell profile export "$name" -o yaml 2> /dev/null | grep '^resource_version:'); then
@@ -199,7 +223,7 @@ spec:
               openshell provider create --name "$name" --type "$name" --credential CLAUDE_CODE_OAUTH_TOKEN
             fi
 
-            for name in claude-telemetry github-checkout; do
+            for name in claude-telemetry github-checkout pypi-download; do
               openshell provider get "$name" > /dev/null 2>&1 || openshell provider create --name "$name" --type "$name"
             done
           # Read by the OpenShell SDK as gateways/openshell/metadata.json.
@@ -227,6 +251,9 @@ spec:
             readOnly: true
           - path: /etc/omnigent/github-checkout.yaml
             subPath: github-checkout.yaml
+            readOnly: true
+          - path: /etc/omnigent/pypi-download.yaml
+            subPath: pypi-download.yaml
             readOnly: true
           - path: /etc/omnigent/load-credentials.sh
             subPath: load-credentials.sh
