@@ -3,7 +3,6 @@
 import copy
 import os
 import unittest
-from pathlib import Path
 
 import yaml
 from omnigent.onboarding.sandboxes.profiles import (
@@ -14,7 +13,6 @@ from omnigent.onboarding.sandboxes.profiles import (
 )
 from omnigent.onboarding.sandboxes.types import SandboxConfigError
 from omnigent.server.managed_hosts import parse_sandbox_config
-from omnigent.spec import load
 
 NAME = "openshell_home"
 PERSON = SandboxProfileContext(user_id="someone@example.com", workspace_id=1)
@@ -78,7 +76,7 @@ class Plugin(unittest.TestCase):
 
 
 class Reviews(unittest.TestCase):
-    """What the agent-review image relies on."""
+    """What the review job relies on. It brings its own agents."""
 
     def test_its_profiles_exist_and_hold_no_github_credential(self):
         profiles = yaml.safe_load(os.environ["CONFIG"])["sandbox"][NAME]["profiles"]
@@ -86,28 +84,6 @@ class Reviews(unittest.TestCase):
         common = ["claude-subscription", "claude-telemetry"]
         self.assertEqual(providers["no-github"], common)
         self.assertEqual(providers["public-repos"], [*common, "github-checkout"])
-
-    def test_its_agents_load_with_their_tool_limits(self):
-        read_only = ["Read", "Grep", "Glob"]
-        agents = {
-            "correctness-review": read_only,
-            "security-review": read_only,
-            "intent-review": read_only,
-            "challenge-review": read_only,
-            "outside-pr-review": [],
-        }
-        # Omnigent only logs a path it cannot load, so a wrong one would go unnoticed.
-        paths = {path.stem: path for path in map(Path, os.environ["AGENTS"].split(":"))}
-        self.assertEqual(set(paths), set(agents))
-        for name, tools in agents.items():
-            with self.subTest(name):
-                path = paths[name]
-                agent = load(path)
-                self.assertEqual(agent.name, name)
-                self.assertIn(agent.executor.model, ("opus", "sonnet"))
-                (policy,) = yaml.safe_load(path.read_text())["policies"].values()
-                self.assertTrue(policy["handler"].endswith(".allow_only_tools"))
-                self.assertEqual(policy["factory_params"], {"tools": tools})
 
 
 if __name__ == "__main__":
