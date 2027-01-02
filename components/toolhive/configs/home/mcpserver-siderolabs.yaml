@@ -6,7 +6,7 @@ metadata:
   name: siderolabs
   namespace: toolhive
 spec:
-  image: ghcr.io/siderolabs/siderolabs-mcp-server:v0.2.0@sha256:d3b57d1dc466e4031229919afccf44fbf4e35c34e08f01c3cd58e4fd81adb874
+  image: ghcr.io/siderolabs/siderolabs-mcp-server:v0.3.0@sha256:68320bd55301bb4fc75b3b6fdf2fb786465a4cfd78f572dbd15e691d41e9b13a
   # Over stdio the container log is the protocol stream, so everything a tool returns
   # would be kept in Loki.
   transport: streamable-http
