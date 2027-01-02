@@ -1,0 +1,24 @@
+---
+# Read access for the built-in view role, which this component does not add itself.
+# Grafana, GrafanaContactPoint, GrafanaDatasource and GrafanaManifest are left out:
+# each can hold a credential inline.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: grafana-operator-view
+  labels:
+    rbac.authorization.k8s.io/aggregate-to-view: "true"
+rules:
+  - apiGroups: ["grafana.integreatly.org"]
+    resources:
+      - "grafanaalertrulegroups"
+      - "grafanadashboards"
+      - "grafanafolders"
+      - "grafanalibrarypanels"
+      - "grafanamutetimings"
+      - "grafananotificationpolicies"
+      - "grafananotificationpolicyroutes"
+      - "grafananotificationtemplates"
+      - "grafanaserviceaccounts"
+      - "grafanasilences"
+    verbs: ["get", "list", "watch"]

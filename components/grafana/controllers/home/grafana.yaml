@@ -1,0 +1,12 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/grafana/grafana-operator/refs/tags/v5.26.0/config/crd/bases/grafana.integreatly.org_grafanas.yaml
+apiVersion: grafana.integreatly.org/v1beta1
+kind: Grafana
+metadata:
+  name: grafana
+  namespace: grafana
+spec:
+  config:
+    server:
+      # Grafana builds every absolute link and redirect from this; it defaults to localhost:3000.
+      root_url: https://grafana.tail0c49c.ts.net
