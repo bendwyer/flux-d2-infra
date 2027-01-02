@@ -84,6 +84,8 @@ class Reviews(unittest.TestCase):
         common = ["claude-subscription", "claude-telemetry"]
         self.assertEqual(providers["no-github"], common)
         self.assertEqual(providers["public-repos"], [*common, "github-checkout"])
+        # Agent tests run third-party packages, so unattended jobs stay off that profile.
+        self.assertNotIn("evals", providers)
 
 
 if __name__ == "__main__":
