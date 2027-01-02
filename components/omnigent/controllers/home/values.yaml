@@ -77,12 +77,6 @@ spec:
               # Where Python finds the plugin's registration.
               PYTHONPATH: /etc/omnigent-plugins
               OMNIGENT_FEATURES: sandbox_profiles
-              OMNIGENT_BUILTIN_AGENT_DIRS: "\
-                /etc/omnigent-agents/correctness-review.yaml:\
-                /etc/omnigent-agents/security-review.yaml:\
-                /etc/omnigent-agents/intent-review.yaml:\
-                /etc/omnigent-agents/challenge-review.yaml:\
-                /etc/omnigent-agents/outside-pr-review.yaml"
               # For Claude Code in the sandboxes, which get these through sandbox.openshell.env.
               # Logging prompts also logs Claude's replies.
               CLAUDE_CODE_ENABLE_TELEMETRY: "1"
@@ -240,15 +234,7 @@ spec:
           - path: /home/omnigent/.config/openshell/gateways/openshell/metadata.json
             subPath: metadata.json
             readOnly: true
-      # Both made by kustomization.yaml, from agents/ and plugin/.
-      agents:
-        type: configMap
-        name: omnigent-agents
-        advancedMounts:
-          omnigent:
-            app:
-              - path: /etc/omnigent-agents
-                readOnly: true
+      # Made by kustomization.yaml, from plugin/.
       plugin:
         type: configMap
         name: omnigent-plugin
